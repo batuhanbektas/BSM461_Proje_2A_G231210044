@@ -1,0 +1,39 @@
+KUSUR RAPORU · konu web-loglari · 2026-12-02 13:05 · toplam 3054 olay · 3 bölüm
+======================================================================
+
+[Boyut] olay başına JSON (UTF-8, sıkıştırmasız)
+  ortalama 178.9 B · medyan 180 B · en küçük 158 B · en büyük 198 B
+
+[Bölümler] Kafka anahtarı = ip
+  bölüm 0:    436 olay  (%14.3)
+  bölüm 1:    815 olay  (%26.7)
+  bölüm 2:   1803 olay  (%59.0)
+
+[Kusur 4 · Kirli kayıt] 1 olay (%0.03)
+  bölüm 2 offset 567 · eksik: yontem
+    {"olay_zamani": "2026-12-02T13:05:29.687Z", "ip": "10.68.174.40", "yol": "/", "durum": 500, "bayt": 3050, "sure_ms": 22.0, "ajan": "Mozilla/5.0 (Android 14)"}
+
+[Kusur 1 · Çarpık anahtar] farklı IP sayısı: 412
+   1. 10.68.174.40          844 olay (%27.6) · ilk 1 IP toplamı %27.6
+   2. 10.79.189.66          344 olay (%11.3) · ilk 2 IP toplamı %38.9
+   3. 10.77.18.207          209 olay (%6.8) · ilk 3 IP toplamı %45.7
+   4. 10.35.211.207         139 olay (%4.6) · ilk 4 IP toplamı %50.3
+   5. 10.222.235.218        117 olay (%3.8) · ilk 5 IP toplamı %54.1
+   6. 10.133.253.82          78 olay (%2.6) · ilk 6 IP toplamı %56.7
+   7. 10.13.206.112          70 olay (%2.3) · ilk 7 IP toplamı %59.0
+   8. 10.114.28.228          60 olay (%2.0) · ilk 8 IP toplamı %60.9
+   9. 10.158.145.242         54 olay (%1.8) · ilk 9 IP toplamı %62.7
+  10. 10.232.111.221         45 olay (%1.5) · ilk 10 IP toplamı %64.2
+
+[Kusur 2 · Geç olay] olay_zamani, Kafka'ya yazılma anından > 5 sn eski: 172 olay (%5.63)
+  en geç 10.0 dk · en az geç 32 sn
+  bölüm 0 offset 283 · 10.0 dk geç
+    {"olay_zamani": "2026-12-02T12:55:40.122Z", "ip": "10.157.218.114", "yontem": "GET", "yol": "/api/arama", "durum": 200, "bayt": 5002, "sure_ms": 268.6, "ajan": "Mozilla/5.0 (Windows NT 10.0)"}
+  bölüm 2 offset 173 · 10.0 dk geç
+    {"olay_zamani": "2026-12-02T12:55:25.467Z", "ip": "10.68.174.40", "yontem": "GET", "yol": "/kampanya", "durum": 200, "bayt": 5414, "sure_ms": 242.7, "ajan": "Mozilla/5.0 (iPhone)"}
+
+[Kusur 3 · Tekrar eden olay] birebir aynı içerik: 4 olay iki+ kez · 4 fazla kopya (%0.13)
+  konumlar (bölüm, offset): [(0, 53), (0, 54)]
+    {"olay_zamani": "2026-12-02T13:05:24.644Z", "ip": "10.114.28.228", "yontem": "GET", "yol": "/hesabim", "durum": 200, "bayt": 1614, "sure_ms": 401.2, "ajan": "Mozilla/5.0 (iPhone)"}
+  konumlar (bölüm, offset): [(1, 469), (1, 470)]
+    {"olay_zamani": "2026-12-02T13:05:38.737Z", "ip": "10.99.184.188", "yontem": "GET", "yol": "/sepet", "durum": 500, "bayt": 29737, "sure_ms": 35.8, "ajan": "Mozilla/5.0 (Android 14)"}
