@@ -34,7 +34,7 @@ Notlar:
 - Tekrarlar idempotent üretici açıkken de geliyor: üretici aynı olayı **uygulama düzeyinde** iki kez gönderiyor;
   Kafka'nın idempotentliği bunu yakalamaz (yalnızca yeniden denemeden doğan kopyayı önler). → Z3/Z8 idempotentlik.
 - Tüketicide sıra karışık görünüyor: Kafka sırayı yalnızca bölüm içinde garanti ediyor (3 bölüm). → Z0 garanti tablosu.
-- Kirli ve tekrar oranı README'deki %0,2'den düşük çıktı; örnek küçük (1 ve 4 olay). Toplu veride yeniden ölçülecek.
+- Kirli ve tekrar oranı akış örneğinde README'deki %0,2'den düşük çıktı (örnek küçük: 1 ve 4 olay). Toplu veride (3 M olay) ölçülünce ikisi de %0,199: 5.983 kirli satır, 5.961 fazla kopya (`is/bicim_olcum.py`).
 
 ## Sorular (Özet bölümü)
 
@@ -77,6 +77,6 @@ Hesap: olay/s × 178,9 B × 86.400 s × 365 gün (ondalık birim: 1 GB = 10^9 B)
 
 - Ortalama mı tepe mi: **depolama ortalamaya göre** (yıllık toplam ortalamadan gelir), **alım ve akış kapasitesi tepeye göre**
   (uyarı 5 sn'de çıkmalı; en yoğun saatte geri kalırsak bu şart bozulur).
-- Parquet'e geçince: [ÖLÇÜLECEK: Adım 6, aynı veri JSON vs Parquet boyut oranı]
+- Parquet'e geçince (hesap, Adım 6 oranıyla): JSON/Parquet oranı snappy'de 9,8 kat (514,6 ÷ 52,5 MiB), zstd'de 12,1 kat (514,6 ÷ 42,6 MiB) → yılda 1,69 TB ham veri ≈ 0,17 TB (snappy) ya da ≈ 0,14 TB (zstd). Kaynak: `kanit/olcumler.csv` json_toplam_boyut, parquet_*_boyut. Kodek kararı: [KARAR: Adım 6]
 - Tek makine mi: [KAYNAK: H1 eşik tablosu — ders slaytından eşikler alınıp karşılaştırılacak]
 - İlk tıkanan bileşen: [HİPOTEZ, Z11'de --hiz ile denenecek]

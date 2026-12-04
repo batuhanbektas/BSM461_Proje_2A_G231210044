@@ -11,6 +11,7 @@ Bağlantılı haftalar: H2 (biçim) · H4 (nesne deposu) · H6–H7 (Spark, expl
 """
 import argparse, time
 from pyspark.sql import SparkSession, functions as F
+from pyspark.sql.types import StructType, StructField, StringType, LongType, DoubleType
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--sablon", required=True, choices=["log", "satis", "iot", "haber"])
@@ -18,6 +19,9 @@ a = ap.parse_args()
 
 spark = SparkSession.builder.appName(f"toplu-{a.sablon}").getOrCreate()
 spark.sparkContext.setLogLevel("WARN")
+# KARAR (Adım 6, Z2): Parquet kodeği zstd. snappy 51,5 MiB · zstd 42,6 MiB · gzip 42,3 MiB (3 M olay);
+#   okuma süreleri 0,54–0,82 s ile ayırt edilemedi → boyuttaki %17 kazanç belirleyici. kanit/olcumler.csv
+spark.conf.set("spark.sql.parquet.compression.codec", "zstd")   # Parquet ve Delta yazımlarının ikisi de
 
 HAM = f"s3a://ham/{a.sablon}/"
 PARQUET = f"s3a://islenmis/{a.sablon}/"
@@ -25,7 +29,13 @@ TABLO = f"s3a://tablolar/{a.sablon}"
 
 # ── 1. Ham veriyi oku ──────────────────────────────────────────────────────
 t0 = time.time()
-ham = spark.read.json(HAM)            # TODO (H2): şemayı elle verin — çıkarım tüm veriyi bir kez fazladan okur
+# KARAR (Adım 6, Z2): şema elle veriliyor — çıkarım her çalıştırmada 4,57 s ek okuma yapıyordu (json_sema_cikarim_suresi)
+SEMA = {"log": StructType([
+    StructField("olay_zamani", StringType()), StructField("ip", StringType()),
+    StructField("yontem", StringType()), StructField("yol", StringType()),
+    StructField("durum", LongType()), StructField("bayt", LongType()),
+    StructField("sure_ms", DoubleType()), StructField("ajan", StringType())])}
+ham = spark.read.schema(SEMA[a.sablon]).json(HAM) if a.sablon in SEMA else spark.read.json(HAM)
 ham = ham.withColumn("olay_zamani", F.to_timestamp("olay_zamani")) \
          .withColumn("tarih", F.to_date("olay_zamani"))
 print(f"ham satır: {ham.count():,}   ({time.time()-t0:.1f} s)")
@@ -34,6 +44,9 @@ print(f"ham satır: {ham.count():,}   ({time.time()-t0:.1f} s)")
 # TODO (Z10, H4–H7): kirli kayıtlar var (eksik alan, boş değer, tekrar eden olay). Ne yapacaksınız —
 #             atmak mı, düzeltmek mi, ayrı bir tabloya almak mı? Kaç kayıt etkilendi? Raporda yazın.
 temiz = ham.dropna(subset=["olay_zamani"]).dropDuplicates()
+# KARAR (Adım 6, Z4): günde 1 dosya. Önce 8 görev × 14 gün = 112 dosya, ortalama 0,47 MiB (küçük dosya).
+#   repartition("tarih") her günü tek göreve toplar → tarih=… başına 1 dosya; gün budaması korunur.
+temiz = temiz.repartition("tarih")
 
 # ── 3. Parquet olarak yaz ──────────────────────────────────────────────────
 # TODO (H2, H9): hangi sütuna göre bölümlüyorsunuz, neden? Kaç dosya oluştu (küçük dosya problemi, H4)?
@@ -64,7 +77,8 @@ print(f"sorgu süresi: {time.time()-t0:.2f} s")
 
 # ── 6. Çarpıklık kontrolü (H3, H7) ─────────────────────────────────────────
 # En büyük anahtar toplamın yüzde kaçı? Bölümlere eşit dağılıyor mu? (en dolu ÷ ortalama)
-toplam = tablo.count()
+# DÜZELTME: kitte payda tüm tabloydu (14 gün), pay ise son 3 günün sayımıydı → %5,9 yanlış çıkıyordu.
+toplam = tablo.filter(F.col("tarih") >= F.date_sub(F.current_date(), 3)).count()
 en_buyuk = sorgu.first()["count"]
 print(f"en büyük anahtarın payı: %{100*en_buyuk/toplam:.1f}   (ideal dağılımda her anahtar eşit pay alırdı)")
 # TODO (H7): bu anahtara göre join ya da groupBy yapan bir işte ne olur? Spark UI'da (localhost:4040)

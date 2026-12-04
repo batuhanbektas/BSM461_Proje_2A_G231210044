@@ -1,0 +1,41 @@
+# Adım 5 — Mimari taslağı (Z0) · rapor bölüm 3'ün taslağı
+
+> Taslak. "?" olan kutular ve hücreler ilgili adımda dolacak, son hâli Adım 15'te.
+> Sürümler `docker-compose.yml` imaj etiketlerinden.
+
+## Omurga şeması (bizim sistemimiz)
+
+```
+[Olay kaynağı]────▶[Toplama]──────▶[Günlük/Kuyruk]──────▶[Akış işleme]──────────▶[Servis deposu]──▶[Sunum]
+ uretici.py          (yok: üretici    Kafka 4.0.0 (KRaft)    Spark 3.5.3              ? (Adım 9;        Elasticsearch 8.15.3
+ --sablon log        doğrudan          konu: web-loglari      Structured Streaming     aday: MongoDB      + Kibana 8.15.3
+ grup G231210044     Kafka'ya yazar)   anahtar: ip (Adım 11'de watermark: ? (Adım 11)  7.0)               (Adım 12, Z9 zorunlu)
+                                       yeniden karar)
+      │                                        │                                         ▲
+      │ --toplu (14 gün, 3 M olay)             │                                         │
+      └──────────────▶[Ham depolama]───────────┴────────▶[Toplu işleme]──────────────────┘
+                       SeaweedFS 4.48 (S3 API)            Spark 3.5.3 + Delta Lake 3.2.1
+                       s3://ham/log/tarih=…/  JSONL       s3://islenmis/log/ Parquet (tarih=…)
+                       s3://ham/boyut/log/ip_bilgisi.csv  s3://tablolar/log  Delta
+```
+
+Kit sadeleştirmesi (Adım 15'te tabloya girecek): tek Kafka düğümü, tek SeaweedFS düğümü,
+Spark `local` kip, tek makine. Gerçek sistemde Toplama kutusunda bir log toplayıcı
+(ör. web sunucusundaki ajan) ve Kuyruk → Ham depolama okunda bir S3 yazıcı olurdu;
+kitte ham veriyi üretici doğrudan S3'e yazıyor.
+
+## Garanti tablosu (taslak)
+
+| Ok | ① Kaç kopya? | ② Sıra garantisi var mı? | ③ Ağ bölünürse ne olur? |
+|---|---|---|---|
+| Kaynak → Kuyruk (uretici → Kafka) | 1 (tek broker; çoğaltma faktörü 1, kit sadeleştirmesi) | Yalnızca bölüm içinde. Anahtar = ip → aynı IP'nin olayları sıralı, bölümler arası sıra yok. Üretici acks=all + idempotent (uretici.py varsayılanı) | ? — Z11 deneyi: `docker compose stop kafka` sırasında üretici ne yapıyor, kayıp var mı |
+| Kuyruk → Akış (Kafka → Spark) | — | Bölüm içi ofset sırası; pencere olay zamanına göre | ? (Adım 11: checkpoint + teslim garantisi) |
+| Kaynak → Ham depo (uretici → S3) | 1 (tek SeaweedFS düğümü) | Gerekmiyor; sıra olay_zamani ile sonradan kurulur | ? — Z11 deneyi: `docker compose stop s3` |
+| Ham depo → Toplu (S3 → Spark) | 1 | Gerekmiyor (toplu iş tüm günü okur) | Spark görevi S3'e ulaşamazsa iş hata verir · ? (ölçülecek) |
+| Toplu → Tablo (Spark → Delta) | 1 | Delta günlüğünde sürüm sırası (DESCRIBE HISTORY) | ? (Adım 10: yarıda kesme deneyi) |
+| Toplu/Akış → Servis deposu | ? | ? | ? (Adım 9) |
+| Servis/Toplu → Sunum (ES + Kibana) | ? (tek ES düğümü) | ? | ? (Adım 12) |
+
+## Onay
+- [ ] Batuhan
+- [ ] (ikinci üye)

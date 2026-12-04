@@ -1,0 +1,57 @@
+# toplu_is.py (kit iskeleti, değiştirilmeden) · 2026-12-04 · 3 M olay / 14 gün
+# Sorgu: tablo.filter(tarih >= current_date - 3).groupBy(ip).count().orderBy(desc(count))
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- Sort (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Exchange (4)
+            +- HashAggregate (3)
+               +- Project (2)
+                  +- Scan parquet  (1)
+
+(1) Scan parquet
+Output [2]: [ip#868, tarih#873]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/log]
+PartitionFilters: [isnotnull(tarih#873), (tarih#873 >= 2026-12-01)]
+ReadSchema: struct<ip:string>
+
+(2) Project
+Output [1]: [ip#868]
+Input [2]: [ip#868, tarih#873]
+
+(3) HashAggregate
+Input [1]: [ip#868]
+Keys [1]: [ip#868]
+Functions [1]: [partial_count(1)]
+Aggregate Attributes [1]: [count#1748L]
+Results [2]: [ip#868, count#1749L]
+
+(4) Exchange
+Input [2]: [ip#868, count#1749L]
+Arguments: hashpartitioning(ip#868, 8), ENSURE_REQUIREMENTS, [plan_id=427]
+
+(5) HashAggregate
+Input [2]: [ip#868, count#1749L]
+Keys [1]: [ip#868]
+Functions [1]: [count(1)]
+Aggregate Attributes [1]: [count(1)#893L]
+Results [2]: [ip#868, count(1)#893L AS count#894L]
+
+(6) Exchange
+Input [2]: [ip#868, count#894L]
+Arguments: rangepartitioning(count#894L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=430]
+
+(7) Sort
+Input [2]: [ip#868, count#894L]
+Arguments: [count#894L DESC NULLS LAST], true, 0
+
+(8) AdaptiveSparkPlan
+Output [2]: [ip#868, count#894L]
+Arguments: isFinalPlan=false
+
+# İlk 10 IP (son 3 gün): 10.68.174.40 178030 · 10.79.189.66 72277 · 10.77.18.207 43034 · 10.35.211.207 29637 · 10.222.235.218 22311
+#   10.133.253.82 17425 · 10.13.206.112 14301 · 10.114.28.228 11814 · 10.158.145.242 10140 · 10.232.111.221 8895
+# sorgu süresi: 1.10 s
+# Not: iskeletin yazdığı "en büyük anahtarın payı %5.9" yanlış paydalı: pay son 3 günün sayımı, payda 14 günün tamamı.

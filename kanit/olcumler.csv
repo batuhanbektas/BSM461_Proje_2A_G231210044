@@ -12,3 +12,49 @@ gec_olay_orani,5.63,%,"172/3054 · olay_zamani Kafka zaman damgasından >5 sn es
 gec_olay_en_fazla,10.0,dk,"aynı ölçüm"
 tekrar_orani,0.13,%,"4 fazla kopya/3054 · birebir aynı JSON"
 kirli_kayit_orani,0.03,%,"1/3054 · eksik/boş alan"
+toplu_olay_sayisi,3000000,adet,"uretici.py --grup G231210044 --sablon log --toplu 3000000 --gun 14 · 2026-12-04"
+toplu_ham_dosya_sayisi,14,adet,"aynı komut · günde 1 .jsonl (214.285 olay/gün)"
+toplu_tekrar_uretici,5961,adet,"üretici çıktısı: 'içinde 5.961 tekrar' (%0,199)"
+ip_bilgisi_satir,2000,adet,"s3://ham/boyut/log/ip_bilgisi.csv · üretici çıktısı"
+toplu_ham_okuma_suresi,9.2,s,"toplu_is.py adım 1 · spark.read.json şema çıkarımı dahil + count · 3 M olay · tek ölçüm · Windows 11 Docker Desktop WSL2 · driver 1g"
+toplu_parquet_yazma_suresi,22.3,s,"toplu_is.py adım 3 · snappy · partitionBy(tarih) · dropDuplicates dahil · tek ölçüm"
+toplu_delta_sorgu_suresi,1.10,s,"toplu_is.py adım 5 · son 3 gün (tarih>=2026-12-01) groupBy(ip).count · show(10) · tek ölçüm"
+json_toplam_boyut,514.6,MiB,s3a://ham/log/ · 14 .jsonl dosyası · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+json_dosya_sayisi,14,adet,s3a://ham/log/ · günde 1 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_toplam_boyut,52.5,MiB,s3a://islenmis/log/ · toplu_is.py çıktısı · partitionBy(tarih) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_dosya_sayisi,112,adet,s3a://islenmis/log/ · partitionBy(tarih) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_ortalama_dosya_boyutu,0.47,MiB,toplam ÷ dosya sayısı · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+json_parquet_boyut_orani,9.8,kat,JSON boyutu ÷ Parquet (snappy) boyutu · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+json_sema_cikarim_suresi,4.57,s,spark.read.json(HAM) şemasız · tek ölçüm · bu süre elle şema verince hiç harcanmaz · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+sorgu_suresi_json_medyan,2.31,s,"elle şema · 3 tekrar: 3.78, 2.31, 2.22 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
+sorgu_suresi_parquet_medyan,0.83,s,"snappy · 3 tekrar: 1.56, 0.83, 0.78 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
+sorgu_hizlanma_json_parquet,2.78,kat,JSON medyan ÷ Parquet medyan · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_boyut,51.5,MiB,s3a://islenmis/olcum/kodek=snappy/ · 90 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_yazma_suresi,9.1,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_sorgu_medyan,0.67,s,"3 tekrar: 0.59, 0.67, 0.70 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
+parquet_zstd_boyut,42.6,MiB,s3a://islenmis/olcum/kodek=zstd/ · 90 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_zstd_yazma_suresi,7.76,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_zstd_sorgu_medyan,0.82,s,"3 tekrar: 0.72, 0.84, 0.82 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
+parquet_gzip_boyut,42.3,MiB,s3a://islenmis/olcum/kodek=gzip/ · 90 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_gzip_yazma_suresi,7.83,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+parquet_gzip_sorgu_medyan,0.54,s,"3 tekrar: 0.54, 0.51, 0.54 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
+ham_satir_sayisi,3000000,adet,spark.read.text(s3a://ham/log/) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+kirli_eksik_alan,3005,adet,anahtarı hiç olmayan alan sayısı (8 alan üzerinden) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+kirli_bos_deger,2978,adet,değeri null olan alan sayısı · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+kirli_satir_sayisi,5983,adet,en az bir alanı eksik ya da null olan satır · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+kirli_satir_orani,0.199,%,kirli satır ÷ toplam · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+tekrar_fazla_kopya,5961,adet,toplam − birebir farklı satır (distinct) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+tekrar_orani_toplu,0.199,%,fazla kopya ÷ toplam · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+duzen_once_dosya_sayisi,90,adet,s3a://islenmis/olcum/kodek=zstd/ · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
+duzen_once_ortalama_dosya,0.47,MiB,toplam ÷ dosya sayısı · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
+duzen_once_satir,2994039,adet,count() · dropDuplicates sonrası · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
+duzen_once_sorgu_medyan,0.83,s,"zstd · 5 tekrar dönüşümlü: 5.46, 0.84, 0.83, 0.72, 0.78 · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g"
+duzen_sonra_gunluk_dosya_sayisi,14,adet,s3a://islenmis/log/ · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
+duzen_sonra_gunluk_ortalama_dosya,2.62,MiB,toplam ÷ dosya sayısı · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
+duzen_sonra_gunluk_satir,2994039,adet,count() · dropDuplicates sonrası · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
+duzen_sonra_gunluk_sorgu_medyan,0.59,s,"zstd · 5 tekrar dönüşümlü: 0.90, 0.65, 0.59, 0.56, 0.58 · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g"
+toplu_ham_okuma_suresi_elle_sema,4.2,s,"toplu_is.py adım 1 · elle şema + count · 3 M olay · tek ölçüm · önce (şema çıkarımlı) 9.2 s"
+toplu_parquet_yazma_suresi_zstd_gunluk,14.7,s,"toplu_is.py adım 3 · zstd · repartition(tarih) + partitionBy(tarih) · tek ölçüm · önce 22.3 s (snappy, 112 dosya); kodek+düzen+şema birlikte değişti, fark tek nedene bağlanamaz"
+toplu_delta_sorgu_suresi_v1,0.68,s,"toplu_is.py adım 5 · Delta v1 · son 3 gün groupBy(ip) · tek ölçüm"
+en_cok_ip_payi_toplu_3gun,27.7,%,"toplu_is.py adım 6 (payda düzeltildi) · 10.68.174.40 · 178030 / son 3 günün satır sayısı"
+dedup_sonrasi_satir,2994039,adet,"duzen_olcum.py count() · 3000000 − 5961 tekrar = 2994039 · birebir tutuyor"
