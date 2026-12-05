@@ -1,0 +1,8 @@
+# kafka_olcum.sh · 2026-12-05 17:37 UTC · Kafka 4.0.0 tek düğüm (Docker) · konu kafka-olcum-1b, 1 bölüm · kayıt 179 B
+## üretici: kafka-producer-perf-test --num-records 600000 --record-size 179 --throughput -1 acks=all enable.idempotence=true linger.ms=20 compression.type=lz4
+600000 records sent, 333148.3 records/sec (56.87 MB/sec), 295.70 ms avg latency, 508.00 ms max latency, 304 ms 50th, 496 ms 95th, 505 ms 99th, 507 ms 99.9th.
+## üretici (karşılaştırma): acks=1 enable.idempotence=false linger.ms=20 compression.type=lz4
+600000 records sent, 340136.1 records/sec (58.06 MB/sec), 305.87 ms avg latency, 527.00 ms max latency, 294 ms 50th, 510 ms 95th, 523 ms 99th, 527 ms 99.9th.
+## tüketici: kafka-consumer-perf-test --messages 600000
+start.time, end.time, data.consumed.in.MB, MB.sec, data.consumed.in.nMsg, nMsg.sec, rebalance.time.ms, fetch.time.ms, fetch.MB.sec, fetch.nMsg.sec
+2026-12-05 17:37:46:055, 2026-12-05 17:37:49:826, 102.4757, 27.1747, 600299, 159188.2790, 3235, 536, 191.1859, 1119960.8209

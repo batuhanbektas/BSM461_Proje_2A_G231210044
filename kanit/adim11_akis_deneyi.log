@@ -1,0 +1,175 @@
+══ wm05 · watermark deneyi · geç oranı kart (0.05) · 2026-12-05 18:12 UTC
+Created topic web-loglari-wm05.
+   18:13:18 iş başladı (wm05): ✓ 4 sorgu başladı · konu web-loglari-wm05 · watermark 10 minutes (karşılaştırma 2 minutes) · çıktı s3
+   → Kafka 'web-loglari-wm05' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-wm05' konusuna saniyede ~300 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   18:23:23 üretici bitti: 180000 olay gönderildi · 605 s sürdü
+   18:24:06 iş durdu (wm05, SIGINT)
+  akis_wm05_uretici_gonderilen                       180000 adet
+  akis_wm05_kafka_mesaj                              180384 adet
+  akis_wm05_kafka_farkli                             180000 adet
+  akis_wm05_kafka_tekrar                                384 adet
+  akis_wm05_kafka_en_dolu_bolum_ortalama               1.55 oran
+  akis_wm05_gecikme_gec                                8910 adet
+  akis_wm05_gecikme_2dk_ustu                           7479 adet
+  akis_wm05_gecikme_10dk_ustu                             0 adet
+  akis_wm05_sayim_toplam                             180000 adet
+  akis_wm05_sayim_sayima_girmeyen                         0 adet
+  akis_wm05_sayim_sayima_girmeyen_orani                 0.0 %
+  akis_wm05_sayim_fazla_sayilan_pencere                   0 pencere
+  akis_wm05_sayim_eksik_pencere                           0 pencere
+  akis_wm05_sayim_iki_kez_yazilan_yigin                   0 yığın
+  akis_wm05_sayim_karsilastirma_toplam               172857 adet
+  akis_wm05_sayim_karsilastirma_sayima_girmeyen        7143 adet
+  akis_wm05_sayim_karsilastirma_sayima_girmeyen_orani       3.97 %
+  akis_wm05_sayim_karsilastirma_fazla_sayilan_pencere          0 pencere
+  akis_wm05_sayim_karsilastirma_eksik_pencere            19 pencere
+  akis_wm05_sayim_karsilastirma_iki_kez_yazilan_yigin          0 yığın
+  akis_wm05_sayim_yigin_medyan                         5.59 s
+  akis_wm05_sayim_karsilastirma_yigin_medyan           4.46 s
+  akis_wm05_uyari_yigin_medyan                         1.01 s
+  akis_wm05_uyari_gecikme_p50                          1.39 s
+  akis_wm05_uyari_gecikme_p95                          2.28 s
+  akis_wm05_uyari_gecikme_p99                          2.44 s
+  akis_wm05_uyari_gecikme_en_buyuk                     3.08 s
+  akis_wm05_yol_yigin_medyan                           5.78 s
+✓ /kit/kanit/adim11_akis.csv · 28 satır
+══ wm30 · watermark deneyi · geç oranı 0.3 · 2026-12-05 18:24 UTC
+Created topic web-loglari-wm30.
+   18:24:46 iş başladı (wm30): ✓ 4 sorgu başladı · konu web-loglari-wm30 · watermark 10 minutes (karşılaştırma 2 minutes) · çıktı s3
+   → Kafka 'web-loglari-wm30' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-wm30' konusuna saniyede ~300 olay · geç oranı 0.3 (en fazla 10 dk) · Ctrl+C ile dur
+   18:34:51 üretici bitti: 180000 olay gönderildi · 605 s sürdü
+   18:35:34 iş durdu (wm30, SIGINT)
+  akis_wm30_uretici_gonderilen                       180000 adet
+  akis_wm30_kafka_mesaj                              180375 adet
+  akis_wm30_kafka_farkli                             180000 adet
+  akis_wm30_kafka_tekrar                                375 adet
+  akis_wm30_kafka_en_dolu_bolum_ortalama               1.55 oran
+  akis_wm30_gecikme_gec                               54230 adet
+  akis_wm30_gecikme_2dk_ustu                          45772 adet
+  akis_wm30_gecikme_10dk_ustu                             0 adet
+  akis_wm30_sayim_toplam                             180000 adet
+  akis_wm30_sayim_sayima_girmeyen                         0 adet
+  akis_wm30_sayim_sayima_girmeyen_orani                 0.0 %
+  akis_wm30_sayim_fazla_sayilan_pencere                   0 pencere
+  akis_wm30_sayim_eksik_pencere                           0 pencere
+  akis_wm30_sayim_iki_kez_yazilan_yigin                   0 yığın
+  akis_wm30_sayim_karsilastirma_toplam               136389 adet
+  akis_wm30_sayim_karsilastirma_sayima_girmeyen       43611 adet
+  akis_wm30_sayim_karsilastirma_sayima_girmeyen_orani      24.23 %
+  akis_wm30_sayim_karsilastirma_fazla_sayilan_pencere          0 pencere
+  akis_wm30_sayim_karsilastirma_eksik_pencere            18 pencere
+  akis_wm30_sayim_karsilastirma_iki_kez_yazilan_yigin          0 yığın
+  akis_wm30_sayim_yigin_medyan                          5.5 s
+  akis_wm30_sayim_karsilastirma_yigin_medyan            4.4 s
+  akis_wm30_uyari_yigin_medyan                          1.0 s
+  akis_wm30_uyari_gecikme_p50                          1.35 s
+  akis_wm30_uyari_gecikme_p95                          2.23 s
+  akis_wm30_uyari_gecikme_p99                          2.43 s
+  akis_wm30_uyari_gecikme_en_buyuk                     2.64 s
+  akis_wm30_yol_yigin_medyan                           5.58 s
+✓ /kit/kanit/adim11_akis.csv · 28 satır
+══ yb · yeniden başlatma deneyi · konu web-loglari · 2026-12-05 18:35 UTC
+Created topic web-loglari.
+   18:36:12 iş başladı (yb): ✓ 3 sorgu başladı · konu web-loglari · watermark 10 minutes · çıktı s3
+   18:40:14 iş durdu (yb, SIGINT)
+   checkpoint uyari: son ofset yığını 121, son commit 121
+   checkpoint yol: son ofset yığını 45, son commit 44
+   checkpoint sayim: son ofset yığını 46, son commit 45
+   uyari: commit 121 silindi, ofset 122–121 silindi → yığın 121 yeniden işlenecek
+   yol: commit 44 silindi, ofset 45–45 silindi → yığın 44 yeniden işlenecek
+   sayim: commit 45 silindi, ofset 46–46 silindi → yığın 45 yeniden işlenecek
+   18:40:53 iş başladı (yb): ✓ 3 sorgu başladı · konu web-loglari · watermark 10 minutes · çıktı s3
+   → Kafka 'web-loglari' · acks=all · idempotent=açık
+   → Kafka 'web-loglari' konusuna saniyede ~300 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   18:44:15 üretici bitti: 144000 olay gönderildi · 483 s sürdü
+   18:44:57 iş durdu (yb, SIGINT)
+  akis_yb_uretici_gonderilen                         144000 adet
+  akis_yb_kafka_mesaj                                144314 adet
+  akis_yb_kafka_farkli                               144000 adet
+  akis_yb_kafka_tekrar                                  314 adet
+  akis_yb_kafka_en_dolu_bolum_ortalama                 1.55 oran
+  akis_yb_gecikme_gec                                  7178 adet
+  akis_yb_gecikme_2dk_ustu                             6038 adet
+  akis_yb_gecikme_10dk_ustu                               0 adet
+  akis_yb_sayim_toplam                               144000 adet
+  akis_yb_sayim_sayima_girmeyen                           0 adet
+  akis_yb_sayim_sayima_girmeyen_orani                   0.0 %
+  akis_yb_sayim_fazla_sayilan_pencere                     0 pencere
+  akis_yb_sayim_eksik_pencere                             0 pencere
+  akis_yb_sayim_iki_kez_yazilan_yigin                     1 yığın
+  akis_yb_sayim_yigin_medyan                           5.24 s
+  akis_yb_uyari_yigin_medyan                           0.89 s
+  akis_yb_uyari_gecikme_p50                            1.28 s
+  akis_yb_uyari_gecikme_p95                            2.13 s
+  akis_yb_uyari_gecikme_p99                            2.44 s
+  akis_yb_uyari_gecikme_en_buyuk                      45.86 s
+  akis_yb_yol_yigin_medyan                             5.41 s
+✓ /kit/kanit/adim11_akis.csv · 21 satır
+✓ bitti · 18:45 UTC · ayrıntılı iş çıktıları: /tmp/tmp.ubadCeun8x
+══ patlama · soru 1: büyük 5xx patlaması yakalanıyor mu · 2026-12-05 18:55 UTC
+Created topic web-loglari-patlama.
+   18:55:33 iş başladı (patlama): ✓ 3 sorgu başladı · konu web-loglari-patlama · watermark 10 minutes · çıktı s3
+   → Kafka 'web-loglari-patlama' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-patlama' konusuna saniyede ~300 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   19:10:39 üretici bitti: 270000 olay gönderildi · 906 s sürdü
+   19:11:22 iş durdu (patlama, SIGINT)
+   uyarı satırı: 597 · ilk ve son:
+   ⚠️  UYARI 19:01:00 UTC yığın 163: 2026-12-05 18:57:00–2026-12-05 19:02:00 5xx oranı %22.9 (15672/68463) ≥ %20
+   ⚠️  UYARI 19:10:42 UTC yığın 287: 2026-12-05 18:59:00–2026-12-05 19:04:00 5xx oranı %64.8 (57527/88830) ≥ %20
+   uyarı veren pencereler: 18:57:00 18:58:00 18:59:00 19:00:00 19:01:00 19:02:00 19:03:00 19:04:00 19:05:00 19:06:00 
+  akis_patlama_uretici_gonderilen                    270000 adet
+  akis_patlama_kafka_mesaj                           270572 adet
+  akis_patlama_kafka_farkli                          270000 adet
+  akis_patlama_kafka_tekrar                             572 adet
+  akis_patlama_kafka_en_dolu_bolum_ortalama            1.55 oran
+  akis_patlama_gecikme_gec                            13512 adet
+  akis_patlama_gecikme_2dk_ustu                       11321 adet
+  akis_patlama_gecikme_10dk_ustu                          0 adet
+  akis_patlama_sayim_toplam                          270000 adet
+  akis_patlama_sayim_sayima_girmeyen                      0 adet
+  akis_patlama_sayim_sayima_girmeyen_orani              0.0 %
+  akis_patlama_sayim_fazla_sayilan_pencere                0 pencere
+  akis_patlama_sayim_eksik_pencere                        0 pencere
+  akis_patlama_sayim_iki_kez_yazilan_yigin                0 yığın
+  akis_patlama_sayim_yigin_medyan                      5.26 s
+  akis_patlama_uyari_yigin_medyan                       1.2 s
+  akis_patlama_uyari_gecikme_p50                       1.86 s
+  akis_patlama_uyari_gecikme_p95                       6.81 s
+  akis_patlama_uyari_gecikme_p99                        7.6 s
+  akis_patlama_uyari_gecikme_en_buyuk                   7.9 s
+  akis_patlama_yol_yigin_medyan                        5.29 s
+✓ /kit/kanit/adim11_akis.csv · 21 satır
+✓ bitti · 19:11 UTC · ayrıntılı iş çıktıları: /tmp/tmp.KmK5vVYhrG
+══ uyariyuk · eşik %1, her pencere uyarı · 2026-12-05 19:13 UTC
+Created topic web-loglari-uyariyuk.
+   19:13:46 iş başladı (uyariyuk): ✓ 3 sorgu başladı · konu web-loglari-uyariyuk · watermark 10 minutes · çıktı s3
+   → Kafka 'web-loglari-uyariyuk' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-uyariyuk' konusuna saniyede ~300 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   19:23:50 üretici bitti: 180000 olay gönderildi · 604 s sürdü
+   19:24:33 iş durdu (uyariyuk, SIGINT)
+   uyarı satırı: 19 · farklı pencere: 19
+  akis_uyariyuk_uretici_gonderilen                   180000 adet
+  akis_uyariyuk_kafka_mesaj                          180395 adet
+  akis_uyariyuk_kafka_farkli                         180000 adet
+  akis_uyariyuk_kafka_tekrar                            395 adet
+  akis_uyariyuk_kafka_en_dolu_bolum_ortalama           1.55 oran
+  akis_uyariyuk_gecikme_gec                            8928 adet
+  akis_uyariyuk_gecikme_2dk_ustu                       7487 adet
+  akis_uyariyuk_gecikme_10dk_ustu                         0 adet
+  akis_uyariyuk_sayim_toplam                         180000 adet
+  akis_uyariyuk_sayim_sayima_girmeyen                     0 adet
+  akis_uyariyuk_sayim_sayima_girmeyen_orani             0.0 %
+  akis_uyariyuk_sayim_fazla_sayilan_pencere               0 pencere
+  akis_uyariyuk_sayim_eksik_pencere                       0 pencere
+  akis_uyariyuk_sayim_iki_kez_yazilan_yigin               0 yığın
+  akis_uyariyuk_sayim_yigin_medyan                     5.48 s
+  akis_uyariyuk_uyari_yigin_medyan                     0.91 s
+  akis_uyariyuk_uyari_gecikme_p50                      1.27 s
+  akis_uyariyuk_uyari_gecikme_p95                      2.49 s
+  akis_uyariyuk_uyari_gecikme_p99                       5.0 s
+  akis_uyariyuk_uyari_gecikme_en_buyuk                 9.91 s
+  akis_uyariyuk_yol_yigin_medyan                       5.63 s
+✓ /kit/kanit/adim11_akis.csv · 21 satır
+✓ bitti · 19:24 UTC · ayrıntılı iş çıktıları: /tmp/tmp.5tQQEglq8e

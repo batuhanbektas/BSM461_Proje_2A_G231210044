@@ -103,4 +103,4 @@ Yorumlar:
 - Bot oranı her grupta aynıysa `ajan` alanı IP'nin kim olduğuyla ilişkili değil; yalnızca User-Agent'a dayanan bot
   tespiti zayıf (User-Agent'ı istemci istediği gibi yazar). [Yorum]
 - Akış sorusu 1'in eşiği için girdi: en düşük saatlik 5xx oranı %5,83, günlük patlama saatleri %29,9 – %31,3.
-  [KARAR: Adım 11 — eşik 5 dakikalık pencerede ölçülerek seçilecek]
+  Adım 11'de 5 dakikalık pencerede ölçülerek %20 seçildi (rapor/adim11-akis.md).

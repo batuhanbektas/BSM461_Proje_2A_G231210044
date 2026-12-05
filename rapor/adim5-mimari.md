@@ -29,7 +29,7 @@ kitte ham veriyi üretici doğrudan S3'e yazıyor.
 | Ok | ① Kaç kopya? | ② Sıra garantisi var mı? | ③ Ağ bölünürse ne olur? |
 |---|---|---|---|
 | Kaynak → Kuyruk (uretici → Kafka) | 1 (tek broker; çoğaltma faktörü 1, kit sadeleştirmesi) | Yalnızca bölüm içinde. Anahtar = ip → aynı IP'nin olayları sıralı, bölümler arası sıra yok. Üretici acks=all + idempotent (uretici.py varsayılanı) | ? — Z11 deneyi: `docker compose stop kafka` sırasında üretici ne yapıyor, kayıp var mı |
-| Kuyruk → Akış (Kafka → Spark) | — | Bölüm içi ofset sırası; pencere olay zamanına göre | ? (Adım 11: checkpoint + teslim garantisi) |
+| Kuyruk → Akış (Kafka → Spark) | — (checkpoint yerel diskte) | Bölüm içi ofset sırası; pencere olay zamanına göre, sıraya güvenmiyor | İş durup yeniden başlayınca checkpoint'teki ofsetten devam ediyor, yarıda kalan yığın yeniden işleniyor → en az bir kez + idempotent MERGE = tam bir kez etkisi (Adım 11 deneyi: iş durduruldu, commit silindi, sayım 144.000 = 144.000) · Kafka'ya ulaşamazsa: ? — Z11 deneyi |
 | Kaynak → Ham depo (uretici → S3) | 1 (tek SeaweedFS düğümü) | Gerekmiyor; sıra olay_zamani ile sonradan kurulur | ? — Z11 deneyi: `docker compose stop s3` |
 | Ham depo → Toplu (S3 → Spark) | 1 | Gerekmiyor (toplu iş tüm günü okur) | Spark görevi S3'e ulaşamazsa iş hata verir · ? (ölçülecek) |
 | Toplu → Tablo (Spark → Delta) | 1 | Delta günlüğünde sürüm sırası (DESCRIBE HISTORY) | Yazma yarıda kalırsa (Adım 10, Ctrl+C deneyi) tablo eski sürümde kalır: yazılan dosyalar `_delta_log`'a girmez, okuyucu görmez · ağ bölünmesi ayrıca denenmedi (Z11) |

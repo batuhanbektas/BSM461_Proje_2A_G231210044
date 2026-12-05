@@ -39,7 +39,7 @@ Notlar:
 ## Sorular (Özet bölümü)
 
 Akış:
-1. Son 5 dakikada 5xx oranı eşiği aştı mı? Cevap en geç 5 sn'de (senaryo kartı). Eşik: [KARAR: normal 5xx oranı ölçülerek seçilecek]
+1. Son 5 dakikada 5xx oranı eşiği aştı mı? Cevap en geç 5 sn'de (senaryo kartı). Eşik: %20 (Adım 11'de 5 dk pencerelerde ölçülerek seçildi, rapor/adim11-akis.md)
 2. Son 5 dakikada en yavaş yol hangisi (yol başına p95 sure_ms)?
 
 Toplu:

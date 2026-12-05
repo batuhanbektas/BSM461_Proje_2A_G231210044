@@ -66,7 +66,7 @@ olsun diye). Görev dağılımı Spark UI REST'inden (`taskSummary`), join aşam
 |---|---|---|---|
 | S3 dizini (Z4) | `tarih=` | her gün %7,14 | gün budaması (Adım 6) |
 | Spark join | — (broadcast) | shuffle yok | 0,50 s vs 0,92 s |
-| Kafka konusu (Z8) | aday: ip + yol | 1,29 (Spark hash'iyle) | akış sorularımız (5xx oranı, yol başına p95) IP başına sıra gerektirmiyor. [KARAR: Adım 11 — Kafka'nın kendi bölümleyicisiyle (murmur2) ve bölüm sayısıyla yeniden ölçülecek] |
+| Kafka konusu (Z8) | **ip** (kitteki üretici), 4 bölüm | 1,55 (hesap) · 1,56 (ölçülen) | Adım 11'de karara bağlandı: üreticinin bölümleyicisi murmur2 değil, librdkafka'nın CRC32'si. ip + yol 4 bölümde 1,11 olurdu ama saniyede 600 olayda en dolu bölüm bile tek bölüm kapasitesinin çok altında → çarpıklık darboğaz değil, üretici değiştirilmedi (rapor/adim11-akis.md) |
 
 ## Tekrar eden olaylar (idempotentlik)
 Üretici olayların %0,199'unu iki kez yazıyor: 3.000.000 ham satır → `dropDuplicates()` sonrası 2.994.039 (5.961 fazla).

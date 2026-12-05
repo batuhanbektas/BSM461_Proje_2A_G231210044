@@ -98,7 +98,8 @@ indekssiz sorgu IP sayısıyla büyüyor. Karar indeksten yana. [Yorum — daha 
   (`servis_en_cok_ip_istek_payi`) ve tek bir belge bölünemiyor (Adım 7'deki ip sıcak noktasının aynısı).
   Toplu yüklemede bu sorun değil: her IP'ye bir kez yazılıyor. Akış sonuçları buraya olay başına `$inc` ile
   yazılsaydı güncellemelerin %27,8'i tek belgeye giderdi → çözüm olay başına değil, mikro-yığın başına IP'yi bir kez
-  güncellemek. [Yorum — KARAR: Adım 11]
+  güncellemek. [Yorum] — Adım 11: akış sonuçları MongoDB'ye değil Delta tablolarına, pencere başına MERGE ile
+  yazılıyor (rapor/adim11-akis.md); IP başına akış güncellemesi yok.
 - **`saatlik_trafik` → shard edilmez.** Yılda 365 × 24 = 8.760 belge (hesap).
 - **Monoton artan anahtarın riski.** `_id` = `"tarih-saat"` (ya da `olay_zamani`, ya da MongoDB'nin varsayılan
   ObjectId'si) zamanla hep büyüyor. Aralık (ranged) shard'da her yeni belge en büyük anahtarı tutan **son chunk**'a
