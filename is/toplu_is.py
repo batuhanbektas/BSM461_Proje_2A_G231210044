@@ -9,11 +9,13 @@
 Toplu sorular (rapor/adim3-4.md):
   Soru 3 — Günün saatine göre trafik ve hata deseni (saat başına istek ve 5xx oranı, Türkiye saati)
   Soru 4 — Bot trafiğinin oranı ülke ve kurum türüne göre (ajan = Googlebot/curl · ip_bilgisi.csv ile join)
+  IP özeti  — servis deposu için IP başına özet (Adım 9, araclar/servis_yukle.py MongoDB'ye yükler)
 Çıktılar: s3a://islenmis/sonuc/{soru3,soru4}/ (Parquet) · analiz/sonuc/*.csv (grafikler için, küçük)
+          s3a://islenmis/sonuc/ip_ozet/ (Parquet, IP tuzlu hash'li — IP_TUZ ortam değişkeni)
           kanit/explain-1.txt (soru 4) · kanit/explain-2.txt (soru 3)
 Bağlantılı haftalar: H2 (biçim) · H4 (nesne deposu) · H6–H7 (Spark, explain, çarpıklık) · H9 (tablo biçimi)
 """
-import argparse, csv, os, time
+import argparse, csv, hashlib, hmac, os, time
 from functools import reduce
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, StringType, LongType, DoubleType
@@ -104,6 +106,37 @@ soru4 = (tablo.filter(F.col("ip").isNotNull() & F.col("ajan").isNotNull())
                    F.countDistinct("ip").alias("ip_sayisi"))
               .orderBy(F.desc("istek")))
 
+# IP özeti (Adım 9, Z6): servis deposundaki ip_ozet koleksiyonunun kaynağı — IP başına toplamlar, ülke/kurum ve
+#   Türkiye takvim günü başına istek dizisi (en çok 15 gün → belgeye gömülebilecek kadar küçük).
+# KARAR (Adım 3-4 KVKK notu → Adım 9): işlenmiş katmana ham IP yazılmıyor; join'den SONRA HMAC-SHA256(IP_TUZ) ile
+#   takma ada çevriliyor. Tuz depoda değil, ortam değişkeninde: docker compose exec -e IP_TUZ=… spark spark-submit …
+TUZ = os.environ.get("IP_TUZ")
+if not TUZ:
+    TUZ = "gelistirme-tuzu"
+    print("UYARI: IP_TUZ verilmedi, geliştirme tuzu kullanılıyor — gerçek sistemde gizli bir tuz verin")
+
+
+@F.udf("string")
+def ip_takma(ip):
+    return hmac.new(TUZ.encode(), ip.encode(), hashlib.sha256).hexdigest()
+
+
+gunluk_ip = (tablo.filter(F.col("ip").isNotNull())
+                  .withColumn("tr_tarih", F.to_date(TR))
+                  .groupBy("ip", "tr_tarih")
+                  .agg(F.count("*").alias("istek"),
+                       F.count("durum").alias("durumlu"),
+                       F.sum((F.col("durum") >= 500).cast("int")).alias("hata_5xx"),
+                       F.sum(BOT.cast("int")).alias("bot_istek"),
+                       F.min("olay_zamani").alias("ilk"), F.max("olay_zamani").alias("son")))
+ip_ozet = (gunluk_ip.groupBy("ip")
+                    .agg(F.sum("istek").alias("istek"), F.sum("durumlu").alias("durumlu"),
+                         F.sum("hata_5xx").alias("hata_5xx"), F.sum("bot_istek").alias("bot_istek"),
+                         F.min("ilk").alias("ilk_gorulme"), F.max("son").alias("son_gorulme"),
+                         F.sort_array(F.collect_list(F.struct("tr_tarih", "istek", "hata_5xx"))).alias("gunluk"))
+                    .join(F.broadcast(ipb), "ip", "left")                  # 2.000 IP'lik özet, birkaç saniye
+                    .withColumn("ip_hash", ip_takma("ip")).drop("ip"))
+
 
 def plan(df):
     return df._jdf.queryExecution().explainString(
@@ -127,6 +160,9 @@ for ad, df in [("soru3", soru3), ("soru4", soru4)]:
         w.writerows([[str(v) for v in r] for r in satirlar])
     print(f"{ad}: {len(satirlar)} satır · sorgu {sure:.2f} s → {SONUC}{ad}/ · analiz/sonuc/{ad}.csv")
 spark.createDataFrame(soru4.collect(), soru4.schema).show(20, truncate=False)
+t0 = time.time()
+ip_ozet.coalesce(1).write.mode("overwrite").parquet(f"{SONUC}ip_ozet/")   # analiz/'e yazılmıyor (yalnızca servis için)
+print(f"ip_ozet: {spark.read.parquet(f'{SONUC}ip_ozet/').count():,} IP · {time.time()-t0:.2f} s → {SONUC}ip_ozet/")
 
 # ── 6. Çarpıklık kontrolü (H3, H7) ─────────────────────────────────────────
 # DÜZELTME (Adım 7): "son 3 gün" kitte current_date()'e bağlıydı. Veri 2026-12-03'te bitiyor (--bitis 2026-12-04);

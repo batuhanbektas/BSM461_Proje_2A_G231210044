@@ -1,0 +1,116 @@
+# Adım 9 — Servis deposu (Z6) · rapor bölüm 9 taslağı
+
+Bütün sayılar `kanit/olcumler.csv` (ham çıktı: `kanit/adim9_servis.csv`).
+Veri: toplu işin sonuçları (3 M olay, 14 gün, `--bitis 2026-12-04`). Depo: MongoDB 7.0, tek düğüm (`--profile servis`).
+İstemci: pymongo, `araclar` kapsayıcısından — aynı makine, ağ gecikmesi ölçüme girmiyor.
+Yükleme: `is/toplu_is.py` (IP özeti eklendi) → `araclar/servis_yukle.py` · ölçüm: `araclar/servis_olcum.py` (2026-12-05).
+
+## Neden ayrı bir servis deposu
+Sonuçlar zaten Delta'da ve S3'te. Ama aynı soruyu Spark'la sormak 0,66 s sürüyor (soru 4, broadcast, 5 tekrarın
+medyanı, `perf_soru4_sonra_broadcast_medyan`; soru 3 tek ölçüm 0,78 s). Sınır p99 ≤ 200 ms (senaryo kartı) →
+Spark'ın medyanı bile sınırın 3 katından fazla. Toplu iş sonucu küçültüp önceden hesaplıyor, servis deposu da yalnızca okuyor.
+
+## Erişim desenleri
+Kim: güvenlik/operasyon ekibi ve onların panosu. Sıklıklar senaryo kartında yok → **[Varsayım]**, sınır her desen için
+kartın tek sınırı (p99 200 ms). Ölçülen: her desen 100 ısınma + 1.000 sorgu, rastgele anahtar.
+
+| # | Sorgu | Kim, ne zaman | Sıklık [Varsayım] | Sınır p99 | Ölçülen p50 / p99 | Nasıl okunuyor |
+|---|---|---|---|---|---|---|
+| E1 | Bir IP'nin özeti (toplam, bot, 5xx, ülke/kurum, gün gün istek) | Güvenlik — uyarı gelince o IP'ye bakıyor | uyarı başına 1–5, günde yüzlerce | 200 ms | 0,19 / **0,41 ms** | `_id` (ip_hash) ile tek belge |
+| E2 | Bir günün saatlik trafiği ve 5xx oranı | Operasyon panosu | pano açıkken dakikada 1 | 200 ms | 0,27 / **0,51 ms** | `_id` aralığı, ≤ 24 belge |
+| E3 | Ülke × kurum türü bot oranı | Haftalık rapor, pano | saatte birkaç | 200 ms | 0,23 / **0,43 ms** | 16 belgenin tamamı |
+| E4 | En çok istek atan 10 IP | Güvenlik panosu | pano açıkken dakikada 1 | 200 ms | 0,25 / **0,51 ms** | `istek` indeksi, 10 belge |
+
+Dört desenin hepsi sınırın çok altında (en kötü p99 0,51 ms). Ölçüm aynı makinede: gerçek sistemde istemci ile
+depo arasındaki ağ (milisaniyeler) eklenir; 200 ms'lik bütçenin büyük kısmı yine boşta kalır. [Yorum — ağlı ölçülmedi]
+
+Desenlerin ortak özelliği: hepsi **anahtarla** (E1, E2) ya da **küçük, hazır bir sonucun tamamıyla** (E3, E4)
+cevaplanıyor; hiçbiri ham olay taramıyor, join yok, yazma yalnızca toplu iş bitince.
+
+## Seçim: MongoDB
+- Desenler belge başına okuma: E1'in cevabı tek bir "IP kartı" (toplamlar + ülke + günlük dizi). Belge deposu bu kartı
+  olduğu gibi tek belge olarak tutuyor (aşağıda, gömme kararı).
+- `_id` üzerinde birincil indeks E1'i (eşitlik) ve E2'yi (aralık, `_id` sıralı string) karşılıyor; E4 için ikincil
+  indeks (`istek` azalan) yeterli.
+- Kitte hazır (`--profile servis`), ek kurulum yok.
+
+Alternatifler [Yorum]:
+- **Redis:** E1 için daha da hızlı olurdu, ama E4 (sıralama) ve E2 (aralık) için veri yapısını elle kurmak gerekir
+  (sorted set ve anahtar listeleri). Ayrıca bütün veri bellekte.
+- **PostgreSQL:** desenlerin hepsini karşılar. Ama günlük dizi ayrı bir tablo olur → IP kartı join'li okunur.
+  Bunun MongoDB'deki karşılığı referans modeli, aşağıda ölçüldü.
+- **Cassandra:** çok yüksek yazma hızı ve çok düğüm için. Bizde yük okuma, veri 2.352 belge.
+- **Elasticsearch:** Adım 12'de ham olayların araması için kullanılacak (Z9). Bu dört desen metin araması değil.
+
+## Veri modeli
+Veritabanı `bsm461`. Her belge `_id` ile upsert ediliyor, yani yükleme kaç kez çalışırsa çalışsın aynı sonucu veriyor.
+İki kez çalıştırıldı, belge sayısı değişmedi. Yükleme 0,43 s sürdü (`servis_yukleme_suresi`).
+
+| Koleksiyon | Kaynak | Belge | `_id` (anahtar tasarımı) | İndeks |
+|---|---|---|---|---|
+| `saatlik_trafik` | soru 3 | 336 | `"2026-11-20T03"` — TR günü + saat, sıfır dolgulu | `_id` |
+| `bot_grup` | soru 4 | 16 | `"TR\|veri-merkezi"` | `_id` |
+| `ip_ozet` | IP özeti (yeni, `toplu_is.py`) | 2.000 | ip_hash = HMAC-SHA256(IP_TUZ, ip) | `_id`, `istek_azalan` |
+
+- **Anahtar tasarımı:** sorgunun aradığı değer doğrudan `_id`'de, ikincil indeks gerekmiyor. `saatlik_trafik`'te
+  `_id` sıralanabilir bir string. "Bir gün" sorgusu `_id ≥ "2026-11-20"` ve `_id < "2026-11-20T99"` aralığı, birincil
+  indeksten okunuyor.
+- **KVKK:** `ip_ozet`'te ham IP yok (Adım 3-4 KVKK notu). IP, join'den **sonra** Spark'ta HMAC ile takma ada
+  çevriliyor; S3'teki `islenmis/sonuc/ip_ozet/` da hash'li. Uyarıdaki IP'ye bakmak için uygulama aynı tuzla hash'i
+  hesaplıyor (E1). Ölçümler geliştirme tuzuyla yapıldı.
+  [KARAR: gerçek tuzun nasıl verileceği — IP_TUZ ortam değişkeni, README'de (Adım 17)]
+
+### Gömme ↔ referans (IP kartı, E1)
+Aynı kart iki modelde kuruldu; betik ikisinin aynı kartı verdiğini `assert` ile denetliyor.
+- Gömülü: `ip_ozet` belgesinin içinde ülke, kurum ve `gunluk` dizisi.
+- Referans: 3 koleksiyon — `ref_ip_ozet`, `ref_ip_bilgisi`, `ref_ip_gunluk` (IP × gün başına bir belge, 28.340 belge;
+  `ip_hash` indeksli).
+
+| | Gömülü (seçilen) | Referans, `$lookup` (tek sorgu) | Referans, uygulamada 3 find |
+|---|---|---|---|
+| p50 / p99 | **0,19 / 0,35 ms** | 0,40 / 0,61 ms | 0,66 / 1,05 ms |
+| Veri boyutu (BSON, sıkıştırmasız) | **1.996,9 KiB** | 6.545,8 KiB (3 koleksiyon) | aynı |
+| İndeks boyutu | 200,0 KiB | 464,0 KiB | aynı |
+
+- **Karar: gömme.** Kart tek okumayla geliyor: p99 1,7 kat düşük, veri 3,3 kat küçük. Referansta her günlük satır
+  `_id` ve `ip_hash`'i tekrar taşıyor (64 karakterlik hash iki kez).
+- **Gömmenin riski: sınırsız büyüyen dizi.** Burada dizi sınırlı: günde 1 öğe (55 B), saklama 365 gün → belge en çok
+  ≈ 19,8 KiB (hesap, `servis_belge_365gun_tahmini`). MongoDB'nin belge sınırı 16 MiB, şu anki belge ortalama 1.022 B.
+  Olay başına bir öğe eklenseydi (en çok IP'nin 14 günde 833.345 isteği, `servis_en_cok_ip_istek`) dizi sınırı aşardı → o durumda referans.
+- Ülke/kurum bilgisi IP'ye göre değişmiyor, yalnızca kartta okunuyor → kopyalamanın güncelleme maliyeti yok.
+- Referans modeli ölçümden sonra silindi; depoda yalnızca gömülü model var.
+
+### E4 indeksi
+| | `istek_azalan` indeksi | İndekssiz (koleksiyon taraması + bellekte sıralama) |
+|---|---|---|
+| p50 / p99 | 0,25 / 0,51 ms | 0,76 / 1,10 ms |
+| Taranan belge (explain) | **10** | **2.000** |
+
+2.000 belgede ikisi de sınırın çok altında. İndeksli sorgu IP sayısından bağımsız olarak 10 belge okuyor;
+indekssiz sorgu IP sayısıyla büyüyor. Karar indeksten yana. [Yorum — daha büyük koleksiyonda ölçülmedi]
+
+## Shard / bölüm anahtarı
+Şu an tek düğüm, shard yok: veri 2,2 MiB'tan küçük (veri + indeks). Shard gerekseydi:
+
+- **`ip_ozet` → hashed `_id` (ip_hash).** E1 tek shard'a gider (anahtar sorguda). Hesap: 4 shard'a ip_hash ile
+  dağıtılsaydı (hash'in ilk 32 biti mod 4 — MongoDB'nin kendi hash'i değil) belgeler dengeli (en dolu shard
+  %25,8). Ama **trafik dengesiz: en dolu shard isteklerin %46,5'i.** Tek bir IP isteklerin %27,84'ü
+  (`servis_en_cok_ip_istek_payi`) ve tek bir belge bölünemiyor (Adım 7'deki ip sıcak noktasının aynısı).
+  Toplu yüklemede bu sorun değil: her IP'ye bir kez yazılıyor. Akış sonuçları buraya olay başına `$inc` ile
+  yazılsaydı güncellemelerin %27,8'i tek belgeye giderdi → çözüm olay başına değil, mikro-yığın başına IP'yi bir kez
+  güncellemek. [Yorum — KARAR: Adım 11]
+- **`saatlik_trafik` → shard edilmez.** Yılda 365 × 24 = 8.760 belge (hesap).
+- **Monoton artan anahtarın riski.** `_id` = `"tarih-saat"` (ya da `olay_zamani`, ya da MongoDB'nin varsayılan
+  ObjectId'si) zamanla hep büyüyor. Aralık (ranged) shard'da her yeni belge en büyük anahtarı tutan **son chunk**'a
+  düşer. Bütün yazmalar tek shard'da toplanır, shard eklemek yazma hızını artırmaz. Dengeleyici (balancer) de chunk'ları
+  sürekli taşımak zorunda kalır. Tepe yükte (600 olay/s, senaryo kartı) ham olaylar zaman anahtarıyla saklansaydı bütün
+  akış tek shard'a yazardı. [Yorum — tek düğümde denenemez]
+  Çözüm: hashed anahtar. Yazmaları dağıtır, ama E2 gibi aralık sorguları bu sefer bütün shard'lara gider (scatter-gather).
+  Ara yol: bileşik anahtar (ör. önce IP, sonra zaman) — yazmalar IP'lere dağılır, bir IP'nin zaman aralığı tek shard'da kalır.
+
+## Garanti (Adım 5 tablosuna, satır "Toplu/Akış → Servis deposu")
+- Kopya: 1 (tek mongod; gerçekte 3 üyeli replica set).
+- Sıra: gerekmiyor — her yükleme sonucun tamamını `_id` ile yeniden yazıyor.
+- Bölünme: yükleme hata verir; yeniden çalıştırmak güvenli (idempotent). [ölçülmedi — Z11]
+- CAP/PACELC (Adım 7 taslağıyla uyumlu): replica set'te ikincillerden okumaya izin verilirse PA/EL — eski ama
+  hızlı cevap. Sonuç günde bir kez değiştiği için birkaç saniyelik eskilik sorun değil. [Yorum]

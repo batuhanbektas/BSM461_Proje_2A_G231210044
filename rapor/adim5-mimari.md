@@ -33,7 +33,7 @@ kitte ham veriyi üretici doğrudan S3'e yazıyor.
 | Kaynak → Ham depo (uretici → S3) | 1 (tek SeaweedFS düğümü) | Gerekmiyor; sıra olay_zamani ile sonradan kurulur | ? — Z11 deneyi: `docker compose stop s3` |
 | Ham depo → Toplu (S3 → Spark) | 1 | Gerekmiyor (toplu iş tüm günü okur) | Spark görevi S3'e ulaşamazsa iş hata verir · ? (ölçülecek) |
 | Toplu → Tablo (Spark → Delta) | 1 | Delta günlüğünde sürüm sırası (DESCRIBE HISTORY) | ? (Adım 10: yarıda kesme deneyi) |
-| Toplu/Akış → Servis deposu | ? | ? | ? (Adım 9) |
+| Toplu/Akış → Servis deposu (MongoDB 7.0, Adım 9) | 1 (tek mongod, kit sadeleştirmesi; gerçekte 3 üyeli replica set) | Gerekmiyor: her yükleme sonucun tamamını `_id` ile upsert ediyor (idempotent) | Yükleme hata verir, yeniden çalıştırmak güvenli · ? — Z11 deneyi |
 | Servis/Toplu → Sunum (ES + Kibana) | ? (tek ES düğümü) | ? | ? (Adım 12) |
 
 ## Onay
