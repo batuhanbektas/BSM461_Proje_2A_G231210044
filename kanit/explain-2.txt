@@ -1,0 +1,52 @@
+# toplu_is.py · soru 3 · Delta s3a://tablolar/log · 3 M olay / 14 gün (--bitis 2026-12-04)
+== Physical Plan ==
+AdaptiveSparkPlan (8)
++- Sort (7)
+   +- Exchange (6)
+      +- HashAggregate (5)
+         +- Exchange (4)
+            +- HashAggregate (3)
+               +- Project (2)
+                  +- Scan parquet  (1)
+
+
+(1) Scan parquet 
+Output [3]: [olay_zamani#1565, durum#1569L, tarih#1573]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/log]
+ReadSchema: struct<olay_zamani:timestamp,durum:bigint>
+
+(2) Project
+Output [3]: [durum#1569L, cast(from_utc_timestamp(olay_zamani#1565, Europe/Istanbul) as date) AS tr_tarih#3825, hour(from_utc_timestamp(olay_zamani#1565, Europe/Istanbul), Some(Etc/UTC)) AS tr_saat#3836]
+Input [3]: [olay_zamani#1565, durum#1569L, tarih#1573]
+
+(3) HashAggregate
+Input [3]: [durum#1569L, tr_tarih#3825, tr_saat#3836]
+Keys [2]: [tr_tarih#3825, tr_saat#3836]
+Functions [3]: [partial_count(1), partial_count(durum#1569L), partial_sum(cast((durum#1569L >= 500) as int))]
+Aggregate Attributes [3]: [count#4619L, count#4620L, sum#4621L]
+Results [5]: [tr_tarih#3825, tr_saat#3836, count#4622L, count#4623L, sum#4624L]
+
+(4) Exchange
+Input [5]: [tr_tarih#3825, tr_saat#3836, count#4622L, count#4623L, sum#4624L]
+Arguments: hashpartitioning(tr_tarih#3825, tr_saat#3836, 8), ENSURE_REQUIREMENTS, [plan_id=1064]
+
+(5) HashAggregate
+Input [5]: [tr_tarih#3825, tr_saat#3836, count#4622L, count#4623L, sum#4624L]
+Keys [2]: [tr_tarih#3825, tr_saat#3836]
+Functions [3]: [count(1), count(durum#1569L), sum(cast((durum#1569L >= 500) as int))]
+Aggregate Attributes [3]: [count(1)#3859L, count(durum#1569L)#3861L, sum(cast((durum#1569L >= 500) as int))#3863L]
+Results [5]: [tr_tarih#3825, tr_saat#3836, count(1)#3859L AS istek#3860L, count(durum#1569L)#3861L AS durumlu#3862L, sum(cast((durum#1569L >= 500) as int))#3863L AS hata_5xx#3864L]
+
+(6) Exchange
+Input [5]: [tr_tarih#3825, tr_saat#3836, istek#3860L, durumlu#3862L, hata_5xx#3864L]
+Arguments: rangepartitioning(tr_tarih#3825 ASC NULLS FIRST, tr_saat#3836 ASC NULLS FIRST, 8), ENSURE_REQUIREMENTS, [plan_id=1067]
+
+(7) Sort
+Input [5]: [tr_tarih#3825, tr_saat#3836, istek#3860L, durumlu#3862L, hata_5xx#3864L]
+Arguments: [tr_tarih#3825 ASC NULLS FIRST, tr_saat#3836 ASC NULLS FIRST], true, 0
+
+(8) AdaptiveSparkPlan
+Output [5]: [tr_tarih#3825, tr_saat#3836, istek#3860L, durumlu#3862L, hata_5xx#3864L]
+Arguments: isFinalPlan=false
+

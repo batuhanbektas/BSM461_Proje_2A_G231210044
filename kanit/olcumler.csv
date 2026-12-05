@@ -92,3 +92,36 @@ tekrar_saatlik_5xx_orani_en_buyuk_fark,0.0145,yüzde puanı,"toplu soru 3 · saa
 tekrar_en_cok_ip_fazla_sayim,1728,adet,"10.68.174.40 · ham 835073 − tekil 833345 · 3 M olay · 14 gün (2026-11-20…12-03, --bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8"
 bolum_ip_bos_satir,809,adet,"DuckDB · s3://islenmis/log/*/*.parquet · count(*) FILTER (WHERE ip IS NULL) · 2026-12-05 · ip farklı değer 2.001 = 2.000 IP + boş"
 bolum_yol_bos_satir,845,adet,"DuckDB · s3://islenmis/log/*/*.parquet · count(*) FILTER (WHERE yol IS NULL) · 2026-12-05 · yol farklı değer 1.012 = 1.011 + boş"
+perf_soru4_once_sortmerge_ortalama,1.38,s,"1 ısınma + 5 tekrar dönüşümlü: 1.85, 1.34, 1.20, 1.26, 1.27 · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8 · AQE açık"
+perf_soru4_once_sortmerge_medyan,1.27,s,aynı ölçüm · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8 · AQE açık
+perf_soru4_once_sortmerge_exchange_sayisi,4,adet,"explain(formatted) Final Plan · SortMergeJoin · BroadcastExchange sayılmadı · MiB düzeyinde shuffle: :  +- ShuffleQueryStage (6), Statistics(sizeInBytes=175.0 MiB, rowCount=2.99E+6) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8 · AQE açık"
+perf_soru4_sonra_broadcast_ortalama,0.67,s,"1 ısınma + 5 tekrar dönüşümlü: 0.79, 0.66, 0.65, 0.60, 0.66 · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8 · AQE açık"
+perf_soru4_sonra_broadcast_medyan,0.66,s,aynı ölçüm · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8 · AQE açık
+perf_soru4_sonra_broadcast_exchange_sayisi,3,adet,"explain(formatted) Final Plan · BroadcastHashJoin · BroadcastExchange sayılmadı · MiB düzeyinde shuffle: +- ShuffleQueryStage (13), Statistics(sizeInBytes=2.1 MiB, rowCount=2.78E+4) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8 · AQE açık"
+perf_soru4_hizlanma,2.06,kat,ÖNCE ortalama ÷ SONRA ortalama · iki yöntemin sonucu birebir aynı (assert) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8 · AQE açık
+grafik_s3_tepe_saat,20,saat (TR),14 günün ortalamasında en çok istek alan saat · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_tepe_saat_istek,17032,istek/saat,o saatin 14 günlük ortalaması · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_dip_saat,3,saat (TR),en az istek alan saat · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_dip_saat_istek,1307,istek/saat,o saatin 14 günlük ortalaması · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_tepe_dip_orani,13.0,kat,tepe saat ÷ dip saat · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_genel_5xx_orani,7.07,%,14 günün tamamı · 5xx ÷ durumu dolu istek · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_saatlik_5xx_en_yuksek,12.96,%,saat 8 (TR) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_saatlik_5xx_en_dusuk,5.83,%,saat 7 (TR) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_tam_gun_sayisi,13,gün,24 saati de verili TR günleri (ilk ve son gün eksik) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_gun_tepe_5xx_en_dusuk,29.9,%,her tam günün en yüksek 5xx'li saati · bu tepelerin en düşüğü · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_gun_tepe_5xx_en_yuksek,31.3,%,aynı · tepelerin en yükseği · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_gun_tepe_farkli_saat,7,farklı saat,"tam günlerin tepe saatleri kaç farklı saate düşüyor: 11-21→8, 11-22→19, 11-23→5, 11-24→21, 11-25→11, 11-26→8, 11-27→14, 11-28→8, 11-29→6, 11-30→6, 12-01→21, 12-02→6, 12-03→8 · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044"
+grafik_s4_veri_merkezi_payi,68.7,%,15 veri merkezi IP'sinin istek payı · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s4_genel_bot_orani,33.31,%,bot isteği ÷ istek (ip ve ajan dolu satırlar) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s4_bot_orani_en_dusuk,31.98,%,NL · ev (29 IP) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s4_bot_orani_en_yuksek,34.06,%,US · kurumsal (6 IP) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+kirli_s3_istek_toplam,2994039,adet,soru 3 · istek sayımına giren satır (hiçbiri atılmadı) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+kirli_s3_5xx_paydasi_disi,854,adet,soru 3 · durum boş → 5xx oranının paydasına girmedi (istek sayımına girdi) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+kirli_s4_disarida,1704,adet,soru 4 · ip ya da ajan boş → join'e girmedi · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+kirli_karantina_satir,5968,adet,"toplu_is.py çıktısı 'karantina: 5,968 kirli satır' · s3a://tablolar/log_kirli · dropDuplicates sonrası en az bir alanı boş satır (ham 5.983; 15'i tekrar eden kopyaydı) · 2026-12-05"
+soru3_sorgu_suresi,0.78,s,"toplu_is.py · soru 3 collect() · tek ölçüm · 2026-12-05 · Spark 3.5.3 local · 20 çekirdek · driver 1g"
+soru4_sorgu_suresi,0.94,s,"toplu_is.py · soru 4 collect() · broadcast · tek ölçüm (ilk çalıştırma, ısınmasız) · 2026-12-05 · Spark 3.5.3 local · 20 çekirdek · driver 1g"
+spark_ui_asama8_gorev_sayisi,7,adet,"kanit/spark-ui-asama8-gorevler.png · Parquet yazma aşaması (repartition(tarih)) · toplu_is.py --ui-bekle 240 · 2026-12-05"
+spark_ui_asama8_gorev_kayit_enbuyuk,855393,adet,"aynı görüntü · görev 0 · 4 gün (tarih hash çakışması, Adım 7)"
+spark_ui_asama8_gorev_kayit_enkucuk,213854,adet,"aynı görüntü · 1 gün"
+spark_ui_asama8_gorev_sure_araligi,3-8,s,"aynı görüntü · görev süreleri min 3 s · medyan 6 s · max 8 s · 4 günlük görev 3 s sürdü (süre kayıt sayısıyla orantılı değil)"

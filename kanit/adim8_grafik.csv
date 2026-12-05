@@ -1,0 +1,20 @@
+ad,deger,birim,nasil_olculdu
+grafik_s3_tepe_saat,20,saat (TR),14 günün ortalamasında en çok istek alan saat · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_tepe_saat_istek,17032,istek/saat,o saatin 14 günlük ortalaması · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_dip_saat,3,saat (TR),en az istek alan saat · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_dip_saat_istek,1307,istek/saat,o saatin 14 günlük ortalaması · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_tepe_dip_orani,13.0,kat,tepe saat ÷ dip saat · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_genel_5xx_orani,7.07,%,14 günün tamamı · 5xx ÷ durumu dolu istek · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_saatlik_5xx_en_yuksek,12.96,%,saat 8 (TR) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_saatlik_5xx_en_dusuk,5.83,%,saat 7 (TR) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_tam_gun_sayisi,13,gün,24 saati de verili TR günleri (ilk ve son gün eksik) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_gun_tepe_5xx_en_dusuk,29.9,%,her tam günün en yüksek 5xx'li saati · bu tepelerin en düşüğü · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_gun_tepe_5xx_en_yuksek,31.3,%,aynı · tepelerin en yükseği · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s3_gun_tepe_farkli_saat,7,farklı saat,"tam günlerin tepe saatleri kaç farklı saate düşüyor: 11-21→8, 11-22→19, 11-23→5, 11-24→21, 11-25→11, 11-26→8, 11-27→14, 11-28→8, 11-29→6, 11-30→6, 12-01→21, 12-02→6, 12-03→8 · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044"
+grafik_s4_veri_merkezi_payi,68.7,%,15 veri merkezi IP'sinin istek payı · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s4_genel_bot_orani,33.31,%,bot isteği ÷ istek (ip ve ajan dolu satırlar) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s4_bot_orani_en_dusuk,31.98,%,NL · ev (29 IP) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_s4_bot_orani_en_yuksek,34.06,%,US · kurumsal (6 IP) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+kirli_s3_istek_toplam,2994039,adet,soru 3 · istek sayımına giren satır (hiçbiri atılmadı) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+kirli_s3_5xx_paydasi_disi,854,adet,soru 3 · durum boş → 5xx oranının paydasına girmedi (istek sayımına girdi) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+kirli_s4_disarida,1704,adet,soru 4 · ip ya da ajan boş → join'e girmedi · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044

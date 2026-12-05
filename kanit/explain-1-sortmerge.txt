@@ -1,0 +1,251 @@
+# performans_olcum.py · ÖNCE (sort-merge, broadcast kapalı) · soru 4
+== Physical Plan ==
+AdaptiveSparkPlan (42)
++- == Final Plan ==
+   * Sort (25)
+   +- AQEShuffleRead (24)
+      +- ShuffleQueryStage (23), Statistics(sizeInBytes=1056.0 B, rowCount=16)
+         +- Exchange (22)
+            +- * HashAggregate (21)
+               +- AQEShuffleRead (20)
+                  +- ShuffleQueryStage (19), Statistics(sizeInBytes=6.1 KiB, rowCount=96)
+                     +- Exchange (18)
+                        +- * HashAggregate (17)
+                           +- * HashAggregate (16)
+                              +- * HashAggregate (15)
+                                 +- * Project (14)
+                                    +- * SortMergeJoin Inner (13)
+                                       :- * Sort (7)
+                                       :  +- ShuffleQueryStage (6), Statistics(sizeInBytes=175.0 MiB, rowCount=2.99E+6)
+                                       :     +- Exchange (5)
+                                       :        +- * Project (4)
+                                       :           +- * Filter (3)
+                                       :              +- * ColumnarToRow (2)
+                                       :                 +- Scan parquet  (1)
+                                       +- * Sort (12)
+                                          +- ShuffleQueryStage (11), Statistics(sizeInBytes=125.1 KiB, rowCount=2.00E+3)
+                                             +- Exchange (10)
+                                                +- * Filter (9)
+                                                   +- Scan csv  (8)
++- == Initial Plan ==
+   Sort (41)
+   +- Exchange (40)
+      +- HashAggregate (39)
+         +- Exchange (38)
+            +- HashAggregate (37)
+               +- HashAggregate (36)
+                  +- HashAggregate (35)
+                     +- Project (34)
+                        +- SortMergeJoin Inner (33)
+                           :- Sort (29)
+                           :  +- Exchange (28)
+                           :     +- Project (27)
+                           :        +- Filter (26)
+                           :           +- Scan parquet  (1)
+                           +- Sort (32)
+                              +- Exchange (31)
+                                 +- Filter (30)
+                                    +- Scan csv  (8)
+
+
+(1) Scan parquet 
+Output [3]: [ip#49, ajan#55, tarih#56]
+Batched: true
+Location: PreparedDeltaFileIndex [s3a://tablolar/log]
+PushedFilters: [IsNotNull(ip), IsNotNull(ajan)]
+ReadSchema: struct<ip:string,ajan:string>
+
+(2) ColumnarToRow [codegen id : 1]
+Input [3]: [ip#49, ajan#55, tarih#56]
+
+(3) Filter [codegen id : 1]
+Input [3]: [ip#49, ajan#55, tarih#56]
+Condition : (isnotnull(ip#49) AND isnotnull(ajan#55))
+
+(4) Project [codegen id : 1]
+Output [2]: [ip#49, ajan#55]
+Input [3]: [ip#49, ajan#55, tarih#56]
+
+(5) Exchange
+Input [2]: [ip#49, ajan#55]
+Arguments: hashpartitioning(ip#49, 8), ENSURE_REQUIREMENTS, [plan_id=252]
+
+(6) ShuffleQueryStage
+Output [2]: [ip#49, ajan#55]
+Arguments: 0
+
+(7) Sort [codegen id : 3]
+Input [2]: [ip#49, ajan#55]
+Arguments: [ip#49 ASC NULLS FIRST], false, 0
+
+(8) Scan csv 
+Output [3]: [ip#83, ulke#84, kurum_turu#85]
+Batched: false
+Location: InMemoryFileIndex [s3a://ham/boyut/log/ip_bilgisi.csv]
+PushedFilters: [IsNotNull(ip)]
+ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
+
+(9) Filter [codegen id : 2]
+Input [3]: [ip#83, ulke#84, kurum_turu#85]
+Condition : isnotnull(ip#83)
+
+(10) Exchange
+Input [3]: [ip#83, ulke#84, kurum_turu#85]
+Arguments: hashpartitioning(ip#83, 8), ENSURE_REQUIREMENTS, [plan_id=267]
+
+(11) ShuffleQueryStage
+Output [3]: [ip#83, ulke#84, kurum_turu#85]
+Arguments: 1
+
+(12) Sort [codegen id : 4]
+Input [3]: [ip#83, ulke#84, kurum_turu#85]
+Arguments: [ip#83 ASC NULLS FIRST], false, 0
+
+(13) SortMergeJoin [codegen id : 5]
+Left keys [1]: [ip#49]
+Right keys [1]: [ip#83]
+Join type: Inner
+Join condition: None
+
+(14) Project [codegen id : 5]
+Output [4]: [ip#49, ajan#55, ulke#84, kurum_turu#85]
+Input [5]: [ip#49, ajan#55, ip#83, ulke#84, kurum_turu#85]
+
+(15) HashAggregate [codegen id : 5]
+Input [4]: [ip#49, ajan#55, ulke#84, kurum_turu#85]
+Keys [3]: [ulke#84, kurum_turu#85, ip#49]
+Functions [2]: [partial_count(1), partial_sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))]
+Aggregate Attributes [2]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L]
+Results [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+
+(16) HashAggregate [codegen id : 5]
+Input [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+Keys [3]: [ulke#84, kurum_turu#85, ip#49]
+Functions [2]: [merge_count(1), merge_sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))]
+Aggregate Attributes [2]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L]
+Results [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+
+(17) HashAggregate [codegen id : 5]
+Input [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+Keys [2]: [ulke#84, kurum_turu#85]
+Functions [3]: [merge_count(1), merge_sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int)), partial_count(distinct ip#49)]
+Aggregate Attributes [3]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L, count(ip#49)#118L]
+Results [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+
+(18) Exchange
+Input [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+Arguments: hashpartitioning(ulke#84, kurum_turu#85, 8), ENSURE_REQUIREMENTS, [plan_id=409]
+
+(19) ShuffleQueryStage
+Output [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+Arguments: 2
+
+(20) AQEShuffleRead
+Input [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+Arguments: coalesced
+
+(21) HashAggregate [codegen id : 6]
+Input [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+Keys [2]: [ulke#84, kurum_turu#85]
+Functions [3]: [count(1), sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int)), count(distinct ip#49)]
+Aggregate Attributes [3]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L, count(ip#49)#118L]
+Results [5]: [ulke#84, kurum_turu#85, count(1)#113L AS istek#114L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L AS bot_istek#116L, count(ip#49)#118L AS ip_sayisi#117L]
+
+(22) Exchange
+Input [5]: [ulke#84, kurum_turu#85, istek#114L, bot_istek#116L, ip_sayisi#117L]
+Arguments: rangepartitioning(istek#114L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=453]
+
+(23) ShuffleQueryStage
+Output [5]: [ulke#84, kurum_turu#85, istek#114L, bot_istek#116L, ip_sayisi#117L]
+Arguments: 3
+
+(24) AQEShuffleRead
+Input [5]: [ulke#84, kurum_turu#85, istek#114L, bot_istek#116L, ip_sayisi#117L]
+Arguments: coalesced
+
+(25) Sort [codegen id : 7]
+Input [5]: [ulke#84, kurum_turu#85, istek#114L, bot_istek#116L, ip_sayisi#117L]
+Arguments: [istek#114L DESC NULLS LAST], true, 0
+
+(26) Filter
+Input [3]: [ip#49, ajan#55, tarih#56]
+Condition : (isnotnull(ip#49) AND isnotnull(ajan#55))
+
+(27) Project
+Output [2]: [ip#49, ajan#55]
+Input [3]: [ip#49, ajan#55, tarih#56]
+
+(28) Exchange
+Input [2]: [ip#49, ajan#55]
+Arguments: hashpartitioning(ip#49, 8), ENSURE_REQUIREMENTS, [plan_id=196]
+
+(29) Sort
+Input [2]: [ip#49, ajan#55]
+Arguments: [ip#49 ASC NULLS FIRST], false, 0
+
+(30) Filter
+Input [3]: [ip#83, ulke#84, kurum_turu#85]
+Condition : isnotnull(ip#83)
+
+(31) Exchange
+Input [3]: [ip#83, ulke#84, kurum_turu#85]
+Arguments: hashpartitioning(ip#83, 8), ENSURE_REQUIREMENTS, [plan_id=197]
+
+(32) Sort
+Input [3]: [ip#83, ulke#84, kurum_turu#85]
+Arguments: [ip#83 ASC NULLS FIRST], false, 0
+
+(33) SortMergeJoin
+Left keys [1]: [ip#49]
+Right keys [1]: [ip#83]
+Join type: Inner
+Join condition: None
+
+(34) Project
+Output [4]: [ip#49, ajan#55, ulke#84, kurum_turu#85]
+Input [5]: [ip#49, ajan#55, ip#83, ulke#84, kurum_turu#85]
+
+(35) HashAggregate
+Input [4]: [ip#49, ajan#55, ulke#84, kurum_turu#85]
+Keys [3]: [ulke#84, kurum_turu#85, ip#49]
+Functions [2]: [partial_count(1), partial_sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))]
+Aggregate Attributes [2]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L]
+Results [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+
+(36) HashAggregate
+Input [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+Keys [3]: [ulke#84, kurum_turu#85, ip#49]
+Functions [2]: [merge_count(1), merge_sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))]
+Aggregate Attributes [2]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L]
+Results [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+
+(37) HashAggregate
+Input [5]: [ulke#84, kurum_turu#85, ip#49, count#513L, sum#515L]
+Keys [2]: [ulke#84, kurum_turu#85]
+Functions [3]: [merge_count(1), merge_sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int)), partial_count(distinct ip#49)]
+Aggregate Attributes [3]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L, count(ip#49)#118L]
+Results [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+
+(38) Exchange
+Input [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+Arguments: hashpartitioning(ulke#84, kurum_turu#85, 8), ENSURE_REQUIREMENTS, [plan_id=206]
+
+(39) HashAggregate
+Input [5]: [ulke#84, kurum_turu#85, count#513L, sum#515L, count#518L]
+Keys [2]: [ulke#84, kurum_turu#85]
+Functions [3]: [count(1), sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int)), count(distinct ip#49)]
+Aggregate Attributes [3]: [count(1)#113L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L, count(ip#49)#118L]
+Results [5]: [ulke#84, kurum_turu#85, count(1)#113L AS istek#114L, sum(cast(RLIKE(ajan#55, ^(Googlebot|curl)) as int))#115L AS bot_istek#116L, count(ip#49)#118L AS ip_sayisi#117L]
+
+(40) Exchange
+Input [5]: [ulke#84, kurum_turu#85, istek#114L, bot_istek#116L, ip_sayisi#117L]
+Arguments: rangepartitioning(istek#114L DESC NULLS LAST, 8), ENSURE_REQUIREMENTS, [plan_id=209]
+
+(41) Sort
+Input [5]: [ulke#84, kurum_turu#85, istek#114L, bot_istek#116L, ip_sayisi#117L]
+Arguments: [istek#114L DESC NULLS LAST], true, 0
+
+(42) AdaptiveSparkPlan
+Output [5]: [ulke#84, kurum_turu#85, istek#114L, bot_istek#116L, ip_sayisi#117L]
+Arguments: isFinalPlan=true
+
