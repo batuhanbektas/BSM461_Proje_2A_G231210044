@@ -68,8 +68,8 @@ temiz.write.mode("overwrite").partitionBy("tarih").parquet(PARQUET)
 print(f"Parquet yazıldı: {PARQUET}   ({time.time()-t0:.1f} s)")
 
 # ── 4. Delta tablosu ───────────────────────────────────────────────────────
-# TODO (H9, Adım 10): tabloya ikinci bir yazma (ör. düzeltme ya da yeni gün) yapın ve zaman yolculuğuyla
-#            eski sürümü okuyun. Atomik commit'in sizi hangi hatadan koruduğunu raporda anlatın.
+# KARAR (Adım 10, Z7): toplu çıktı Delta tablosu. İkinci yazma (yeni gün), zaman yolculuğu ve RESTORE:
+#   is/delta_deney.py · yarıda kesme deneyi (Delta ↔ çıplak Parquet): is/kesme_deneyi.sh · rapor/adim10-delta.md
 temiz.write.format("delta").mode("overwrite").partitionBy("tarih").save(TABLO)
 print("Delta sürümleri:")
 spark.sql(f"DESCRIBE HISTORY delta.`{TABLO}`").select("version", "timestamp", "operation").show(truncate=False)
