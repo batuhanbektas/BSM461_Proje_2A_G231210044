@@ -2,7 +2,7 @@
 
 Bütün sayılar `kanit/olcumler.csv`. Veri: 3.000.000 olay, 14 gün, grup G231210044.
 Makine: Windows 11, Docker Desktop (WSL2), Spark 3.5.3 local, 16 çekirdek, driver 1 GB.
-Ölçüm betikleri: `is/bicim_olcum.py`, `is/duzen_olcum.py`. Boyutlar MiB (1024²).
+Ölçüm betikleri: `is/bicim_olcum.py`, `is/duzen_olcum.py`. Boyutlar MiB (1024²). [DÜZELT: `kanit/adim6_olcum.csv` birimi MB yazıyor, MiB olmalı]
 
 ## Biçim: JSON → Parquet (Z2)
 | | JSON (ham) | Parquet snappy |
@@ -38,6 +38,8 @@ Alternatifler: snappy (Spark varsayılanı, en büyük), gzip (eşdeğer boyut).
 | Aynı sorgu, 5 tekrar dönüşümlü, medyan | 0,83 s | 0,59 s (1,4 kat) |
 | Satır | 2.994.039 | 2.994.039 |
 
+- [DÜZELT: "önce" 90 dosya `s3a://islenmis/olcum/kodek=zstd/` klasörü; `parquet_dosya_sayisi` 112 ise ilk toplu_is
+  çıktısı (snappy). `toplu_is.py` yorumu ve `duzen_olcum.py`'deki `once_112` adı bunu karıştırıyor — raporda ayır]
 - Kodek ikisinde de zstd; fark yalnızca dosya düzeni.
 - Birleştirme boyutu da küçülttü (36,7 vs 42,3 MiB): aynı günün satırları tek dosyada, sıkıştırma daha uzun dizilerde çalışıyor. [Yorum — ayrıca ölçülmedi]
 - `tarih` bölümü korunduğu için gün budaması çalışıyor (explain: `PartitionFilters: tarih >= …`).

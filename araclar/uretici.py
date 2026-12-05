@@ -312,7 +312,12 @@ def akis(a, olay, anahtar, r):
 def toplu(a, olay, r):
     istemci = s3()
     gun_sayisi = a.gun
-    bitis = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+    # DEĞİŞİKLİK (kitten, KITTEN_DEGISIKLIKLER.md §2): pencerenin bitişi --bitis ile sabitlenebilir.
+    #   Kitte bitiş hep "bugün"dü → aynı grup kodu başka bir gün başka veri üretiyordu. --bitis verilmezse kit davranışı.
+    if a.bitis:
+        bitis = datetime.strptime(a.bitis, "%Y-%m-%d").replace(tzinfo=timezone.utc)
+    else:
+        bitis = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
     gunler = [bitis - timedelta(days=g) for g in range(gun_sayisi, 0, -1)]
     g = veri_ayarlari(a.grup, a.sablon)
     gun_ag = g.get("gun_agirlik", [1.0] * 7)                           # Pzt…Paz
@@ -362,6 +367,8 @@ if __name__ == "__main__":
     ap.add_argument("--konu", default=None, help="akış: Kafka konusu (varsayılan şablona göre)")
     ap.add_argument("--toplu", type=int, default=0, help="toplu: S3'e yazılacak olay sayısı")
     ap.add_argument("--gun", type=int, default=7, help="toplu: kaç günlük geçmiş (varsayılan 7)")
+    ap.add_argument("--bitis", default=None, help="toplu: pencerenin bitiş günü YYYY-AA-GG, o gün hariç "
+                    "(varsayılan: bugün, UTC) · projemiz: 2026-12-04 → 2026-11-20 … 2026-12-03")
     ap.add_argument("--grup", default=None, help="grup kodu: üyelerin en küçük öğrenci numarası (verinizi belirler)")
     ap.add_argument("--gec-orani", type=float, default=None, help="geç olay oranı (varsayılan: senaryo kartınızdaki)")
     ap.add_argument("--gec-en-fazla-dk", type=int, default=None, help="geç olay en fazla kaç dk (varsayılan: senaryo kartı)")

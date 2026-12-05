@@ -1,0 +1,12 @@
+VERİ PARMAK İZİ · s3://ham/log/ · 2026-12-05 07:14
+======================================================================
+  ✅  ham_satir_sayisi       ölçülen 3000000                beklenen 3000000
+  ✅  dedup_sonrasi_satir    ölçülen 2994039                beklenen 2994039
+  ✅  kirli_eksik_alan       ölçülen 3005                   beklenen 3005
+  ✅  kirli_bos_deger        ölçülen 2978                   beklenen 2978
+  ✅  kirli_satir_sayisi     ölçülen 5983                   beklenen 5983
+  ✅  ilk_tarih              ölçülen 2026-11-20             beklenen 2026-11-20
+  ✅  son_tarih              ölçülen 2026-12-03             beklenen 2026-12-03
+  ✅  en_cok_ip_son3gun      ölçülen 10.68.174.40 178030    beklenen 10.68.174.40 178030
+
+  🎉 Veri, ölçümlerimizin verisiyle birebir aynı.

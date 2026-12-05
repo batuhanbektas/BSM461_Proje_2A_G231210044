@@ -64,10 +64,16 @@ spark.sql(f"DESCRIBE HISTORY delta.`{TABLO}`").select("version", "timestamp", "o
 # ── 5. Bir analiz sorgusu ve fiziksel planı ────────────────────────────────
 tablo = spark.read.format("delta").load(TABLO)
 ANAHTAR = {"log": "ip", "satis": "urun_id", "iot": "sensor_id", "haber": "kaynak"}[a.sablon]
+# DÜZELTME (Adım 7): "son 3 gün" kitte current_date()'e bağlıydı. Veri 2026-12-03'te bitiyor (--bitis 2026-12-04);
+#   2026-12-05'te çalışınca 2 gün, 2026-12-07'den sonra 0 gün yakalıyordu. Artık verinin son gününe bağlı:
+#   SON_GUN − 2 … SON_GUN = 3 gün (Adım 6'daki explain'le aynı aralık: 2026-12-01 … 2026-12-03).
+SON_GUN = tablo.agg(F.max("tarih")).first()[0]
+SON3 = F.col("tarih") >= F.date_sub(F.lit(SON_GUN), 2)
+print(f"son 3 gün: {SON_GUN} dahil geriye 3 gün")
 
 # TODO (H6–H7): bu sorguyu kendi sorunuzla değiştirin. explain() çıktısını raporda satır satır
 #               yorumlayın: hangi aşamalar var, shuffle nerede, hangi filtre aşağı itildi (pushdown)?
-sorgu = (tablo.filter(F.col("tarih") >= F.date_sub(F.current_date(), 3))
+sorgu = (tablo.filter(SON3)
               .groupBy(ANAHTAR).count()
               .orderBy(F.desc("count")))
 sorgu.explain(mode="formatted")
@@ -78,7 +84,7 @@ print(f"sorgu süresi: {time.time()-t0:.2f} s")
 # ── 6. Çarpıklık kontrolü (H3, H7) ─────────────────────────────────────────
 # En büyük anahtar toplamın yüzde kaçı? Bölümlere eşit dağılıyor mu? (en dolu ÷ ortalama)
 # DÜZELTME: kitte payda tüm tabloydu (14 gün), pay ise son 3 günün sayımıydı → %5,9 yanlış çıkıyordu.
-toplam = tablo.filter(F.col("tarih") >= F.date_sub(F.current_date(), 3)).count()
+toplam = tablo.filter(SON3).count()
 en_buyuk = sorgu.first()["count"]
 print(f"en büyük anahtarın payı: %{100*en_buyuk/toplam:.1f}   (ideal dağılımda her anahtar eşit pay alırdı)")
 # TODO (H7): bu anahtara göre join ya da groupBy yapan bir işte ne olur? Spark UI'da (localhost:4040)
