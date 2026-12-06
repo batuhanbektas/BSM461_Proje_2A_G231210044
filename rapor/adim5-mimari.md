@@ -34,7 +34,7 @@ kitte ham veriyi üretici doğrudan S3'e yazıyor.
 | Ham depo → Toplu (S3 → Spark) | 1 | Gerekmiyor (toplu iş tüm günü okur) | Spark görevi S3'e ulaşamazsa iş hata verir · ? (ölçülecek) |
 | Toplu → Tablo (Spark → Delta) | 1 | Delta günlüğünde sürüm sırası (DESCRIBE HISTORY) | Yazma yarıda kalırsa (Adım 10, Ctrl+C deneyi) tablo eski sürümde kalır: yazılan dosyalar `_delta_log`'a girmez, okuyucu görmez · ağ bölünmesi ayrıca denenmedi (Z11) |
 | Toplu/Akış → Servis deposu (MongoDB 7.0, Adım 9) | 1 (tek mongod, kit sadeleştirmesi; gerçekte 3 üyeli replica set) | Gerekmiyor: her yükleme sonucun tamamını `_id` ile upsert ediyor (idempotent) | Yükleme hata verir, yeniden çalıştırmak güvenli · ? — Z11 deneyi |
-| Servis/Toplu → Sunum (ES + Kibana) | ? (tek ES düğümü) | ? | ? (Adım 12) |
+| Servis/Toplu → Sunum (ES + Kibana) | 1 (tek ES düğümü, 1 parça, 0 kopya — Adım 12) | Gerekmiyor; sonuçlar `olay_zamani`'na göre sıralanır | ES'in verisi Delta'dan türetilmiş: indeks kaybolursa `arama_yukle.py` ile 29 s'de yeniden kurulur (Adım 12). ES'e ulaşılamazsa pano ve arama cevap vermez: ? — Z11 deneyi |
 
 ## Onay
 - [ ] Batuhan

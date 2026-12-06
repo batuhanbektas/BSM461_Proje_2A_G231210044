@@ -40,7 +40,7 @@ Alternatifler [Yorum]:
 - **PostgreSQL:** desenlerin hepsini karşılar. Ama günlük dizi ayrı bir tablo olur → IP kartı join'li okunur.
   Bunun MongoDB'deki karşılığı referans modeli, aşağıda ölçüldü.
 - **Cassandra:** çok yüksek yazma hızı ve çok düğüm için. Bizde yük okuma, veri 2.352 belge.
-- **Elasticsearch:** Adım 12'de ham olayların araması için kullanılacak (Z9). Bu dört desen metin araması değil.
+- **Elasticsearch:** ham olayların araması ve panosu için kullanıldı (Adım 12, `rapor/adim12-arama.md`). Bu dört desen metin araması değil.
 
 ## Veri modeli
 Veritabanı `bsm461`. Her belge `_id` ile upsert ediliyor, yani yükleme kaç kez çalışırsa çalışsın aynı sonucu veriyor.

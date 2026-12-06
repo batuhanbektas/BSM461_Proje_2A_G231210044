@@ -1,0 +1,240 @@
+# Adım 12 · arama_olcum.py — analizör çıktıları, sorgu gövdeleri, ilk sonuçlar
+
+_analyze yol.agac      '/urun/241'                        → ['/urun', '/urun/241']
+_analyze yol.standart  '/urun/241'                        → ['urun', '241']
+_analyze yol.standart  '/static/app.js'                   → ['static', 'app.js']
+_analyze ajan          'Googlebot/2.1'                    → ['googlebot', '2.1']
+_analyze ajan          'Mozilla/5.0 (Windows NT 10.0)'    → ['mozilla', '5.0', 'windows', 'nt', '10.0']
+
+# Analizör karşılaştırması: sorgu → sonuç (doğru sayı)
+term yol = '/urun' (keyword, tam eşleşme)                             0 (doğru 1,149,657) 0 — bulamadı
+match yol.agac '/urun' (path_hierarchy)                       1,149,657 (doğru 1,149,657) doğru
+match yol.standart '/urun' (standard)                         1,149,657 (doğru 1,149,657) doğru
+term yol = '/urun/241'                                            2,475 (doğru 2,475) doğru
+match yol.agac '/urun/241'                                        2,475 (doğru 2,475) doğru
+match yol.standart '/urun/241' (belirteçler urun, 241 — VEYA)  1,149,973 (doğru 2,475) yanlış (+1,147,498)
+match yol.agac '/static'                                        307,509 (doğru 307,509) doğru
+match yol.standart 'app' (app.js tek belirteç)                        0 (doğru 153,903) 0 — bulamadı
+match ajan 'bot' (standard: googlebot tek belirteç)                   0 (doğru 498,664) 0 — bulamadı
+match ajan 'googlebot'                                          498,664 (doğru 498,664) doğru
+term ajan.ham = 'Googlebot' (keyword, sürüm eksik)                    0 (doğru 498,664) 0 — bulamadı
+prefix ajan.ham 'Googlebot'                                     498,664 (doğru 498,664) doğru
+wildcard ajan.ham '*bot*' (baştan joker)                        498,664 (doğru 498,664) doğru
+match ajan 'windows'                                            499,637 (doğru 499,637) doğru
+
+## a1 — A1 arama: 2026-12-03 (TR) ürün sayfalarında 5xx alan en yavaş 10 istek
+{
+ "query": {
+  "bool": {
+   "filter": [
+    {
+     "match": {
+      "yol.agac": "/urun"
+     }
+    },
+    {
+     "range": {
+      "durum": {
+       "gte": 500
+      }
+     }
+    },
+    {
+     "range": {
+      "olay_zamani": {
+       "gte": "2026-12-03T00:00:00+03:00",
+       "lt": "2026-12-04T00:00:00+03:00"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "sort": [
+  {
+   "sure_ms": "desc"
+  }
+ ],
+ "size": 10,
+ "track_total_hits": true,
+ "_source": [
+  "olay_zamani",
+  "yol",
+  "durum",
+  "sure_ms",
+  "ajan",
+  "ulke"
+ ]
+}
+→ 5,802 eşleşme; ilk 10:
+  {"olay_zamani": 1796274302698, "ulke": "TR", "yol": "/urun/396", "durum": 503, "sure_ms": 7268, "ajan": "Googlebot/2.1"}
+  {"olay_zamani": 1796274396922, "ulke": "TR", "yol": "/urun/166", "durum": 500, "sure_ms": 3761, "ajan": "Googlebot/2.1"}
+  {"olay_zamani": 1796298617574, "ulke": "TR", "yol": "/urun/453", "durum": 500, "sure_ms": 3335, "ajan": "curl/8.4"}
+  {"olay_zamani": 1796323805884, "ulke": "TR", "yol": "/urun/185", "durum": 503, "sure_ms": 2655, "ajan": "curl/8.4"}
+  {"olay_zamani": 1796254837251, "ulke": "NL", "yol": "/urun/157", "durum": 500, "sure_ms": 2560, "ajan": "curl/8.4"}
+  {"olay_zamani": 1796275849293, "ulke": "TR", "yol": "/urun/104", "durum": 500, "sure_ms": 2389, "ajan": "Googlebot/2.1"}
+  {"olay_zamani": 1796268630247, "ulke": "TR", "yol": "/urun/408", "durum": 503, "sure_ms": 2230, "ajan": "Googlebot/2.1"}
+  {"olay_zamani": 1796274680385, "ulke": "TR", "yol": "/urun/409", "durum": 503, "sure_ms": 2092, "ajan": "curl/8.4"}
+  {"olay_zamani": 1796295054177, "ulke": "TR", "yol": "/urun/431", "durum": 500, "sure_ms": 2027, "ajan": "curl/8.4"}
+  {"olay_zamani": 1796263826207, "ulke": "US", "yol": "/urun/481", "durum": 500, "sure_ms": 2027, "ajan": "curl/8.4"}
+
+## a2 — A2 arama: en çok istek atan IP'nin (takma adla) son 20 isteği
+{
+ "query": {
+  "bool": {
+   "filter": [
+    {
+     "term": {
+      "ip_takma": "c05c6997d9a4112c157893e5ddab24424a8b698b2b493b343a77fa2bd8547c0a"
+     }
+    }
+   ]
+  }
+ },
+ "sort": [
+  {
+   "olay_zamani": "desc"
+  }
+ ],
+ "size": 20,
+ "track_total_hits": true,
+ "_source": [
+  "olay_zamani",
+  "yontem",
+  "yol",
+  "durum",
+  "ajan",
+  "ulke",
+  "kurum_turu"
+ ]
+}
+→ 833,345 eşleşme (ip_takma c05c6997d9a4…); ilk 5:
+  {"olay_zamani": 1796342399205, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/urun/122", "durum": 500, "ajan": "Googlebot/2.1"}
+  {"olay_zamani": 1796342394605, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/yardim", "durum": 200, "ajan": "Mozilla/5.0 (Android 14)"}
+  {"olay_zamani": 1796342388052, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/urun/378", "durum": 200, "ajan": "curl/8.4"}
+  {"olay_zamani": 1796342374215, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/sepet", "durum": 200, "ajan": "Mozilla/5.0 (iPhone)"}
+  {"olay_zamani": 1796342373909, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/kampanya", "durum": 200, "ajan": "Mozilla/5.0 (Android 14)"}
+
+## t1 — T1 toplama: Türkiye saatine göre saat başına istek ve 5xx (date_histogram, 14 gün)
+{
+ "size": 0,
+ "aggs": {
+  "saat": {
+   "date_histogram": {
+    "field": "olay_zamani",
+    "calendar_interval": "1h",
+    "time_zone": "Europe/Istanbul",
+    "format": "yyyy-MM-dd HH",
+    "min_doc_count": 1
+   },
+   "aggs": {
+    "durumlu": {
+     "value_count": {
+      "field": "durum"
+     }
+    },
+    "hata": {
+     "filter": {
+      "range": {
+       "durum": {
+        "gte": 500
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
+→ her günün 5xx oranı en yüksek saati (TR): 11-20 14:00 %31 · 11-21 08:00 %31 · 11-22 19:00 %30 · 11-23 05:00 %30 · 11-24 21:00 %31 · 11-25 11:00 %30 · 11-26 08:00 %30 · 11-27 14:00 %31 · 11-28 08:00 %30 · 11-29 06:00 %30 · 11-30 06:00 %31 · 12-01 21:00 %30 · 12-02 06:00 %30 · 12-03 08:00 %30 · 12-04 01:00 %7
+
+## t2 — T2 toplama: ülke × kurum türü başına bot oranı (terms + filter + cardinality)
+{
+ "size": 0,
+ "query": {
+  "bool": {
+   "filter": [
+    {
+     "exists": {
+      "field": "ip_takma"
+     }
+    },
+    {
+     "exists": {
+      "field": "ajan.ham"
+     }
+    }
+   ]
+  }
+ },
+ "aggs": {
+  "ulke": {
+   "terms": {
+    "field": "ulke",
+    "size": 50
+   },
+   "aggs": {
+    "kurum": {
+     "terms": {
+      "field": "kurum_turu",
+      "size": 10
+     },
+     "aggs": {
+      "bot": {
+       "filter": {
+        "bool": {
+         "should": [
+          {
+           "prefix": {
+            "ajan.ham": "Googlebot"
+           }
+          },
+          {
+           "prefix": {
+            "ajan.ham": "curl"
+           }
+          }
+         ]
+        }
+       }
+      },
+      "ip": {
+       "cardinality": {
+        "field": "ip_takma",
+        "precision_threshold": 3000
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
+→ TR/veri-merkezi: %33.4 bot · NL/veri-merkezi: %33.2 bot · TR/ev: %33.4 bot · TR/mobil: %33.4 bot · US/veri-merkezi: %33.3 bot · TR/kurumsal: %33.4 bot
+
+## t3 — T3 toplama: 5xx sayısına göre ilk 10 yol (terms)
+{
+ "size": 0,
+ "query": {
+  "bool": {
+   "filter": [
+    {
+     "range": {
+      "durum": {
+       "gte": 500
+      }
+     }
+    }
+   ]
+  }
+ },
+ "aggs": {
+  "yol": {
+   "terms": {
+    "field": "yol",
+    "size": 10
+   }
+  }
+ }
+}
+→ /static/app.js 11,078 · /hesabim 10,949 · /urunler 10,935 · /odeme 10,893 · /kampanya 10,881 · /static/logo.png 10,863 · / 10,827 · /sepet 10,825 · /api/arama 10,784 · /yardim 10,782
