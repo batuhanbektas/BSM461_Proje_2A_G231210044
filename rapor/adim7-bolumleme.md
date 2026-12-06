@@ -98,11 +98,14 @@ olsun diye). Görev dağılımı Spark UI REST'inden (`taskSummary`), join aşam
 | Elasticsearch | 0 yedek — `number_of_replicas: 0` (arama_ornek.py), tek düğüm | 3 düğüm, 1 yedek | düğüm ölünce arama sürsün |
 | MongoDB | 1 — tek düğüm (docker-compose.yml) | 3 üyeli replica set | birincil ölünce yenisi seçilsin |
 
-## Tutarlılık: CAP ve PACELC [TASLAK — grupça onaylanacak; KAYNAK: H3 slaytındaki tanımlarla karşılaştırılacak]
+## Tutarlılık: CAP ve PACELC (tanımlar: H03 §5.2–5.3)
 - **Alım (üretici → Kafka): bölünmede C.** Senaryo kartı: sayıma girmeyen olay en fazla %1. Üretimde `acks=all` +
   `min.insync.replicas=2` ile yeterli kopya yoksa Kafka yazmayı reddeder; üretici tamponlar ve yeniden dener → olay
-  kaybolmaz, gecikir. Bölünme yokken de her yazma bütün eşzamanlı kopyaları bekler → **PC/EC**.
-- **Sunum (servis deposu, pano): bölünmede A.** Pano birkaç saniye bayat veri gösterebilir; hiç cevap vermemesinden
-  iyidir. Bölünme yokken düşük gecikme (servis sorgusu p99 ≤ 200 ms, senaryo kartı) → **PA/EL**.
-- Kitte tek düğüm olduğu için "bölünme" = bileşenin tamamen erişilemez olması; Z11'de `docker compose stop kafka`
-  ile denenecek (üretici ne yapıyor, olay kayboluyor mu).
+  kaybolmaz, gecikir. Bölünme yokken de her yazma eşzamanlı kopyaları bekler (gecikme yerine tutarlılık) → **PC/EC**.
+- **Sunum (servis deposu MongoDB, pano): bölünmede A, normal günde C → PA/EC** — H03'ün MongoDB için verdiği sınıf.
+  - Bölünmede: pano ve IP kartı birkaç saniye (sonuç günde bir değişiyor: en çok bir gün) bayat veri gösterebilir; hiç
+    cevap vermemesinden iyidir → ikincillerden okumaya izin (`readPreference=primaryPreferred`), yani A.
+  - Normal günde: okumalar birincilden (MongoDB varsayılanı), yani tutarlı. Gecikme için tutarlılıktan ödün vermeye
+    gerek yok: birincilden okuma p99 0,34 ms (E1, Adım 9), sınır 200 ms (senaryo kartı).
+- Kitte her bileşen tek düğüm: "bölünme" = bileşenin tamamen erişilemez olması. Z11'de denendi (Adım 14,
+  `rapor/adim14-kirilma.md`): Kafka durunca üretici ve akış işi ne yaptı, MongoDB durunca sorgu ne yaptı.

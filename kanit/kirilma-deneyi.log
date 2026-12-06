@@ -1,0 +1,210 @@
+══ mongodur · servis deposu duruyor, IP kartı sorgusu (E1) · 2026-12-06 21:15 UTC
+  mongo once: belge geldi · 9.0 ms
+    Container bsm461-mongo Stopped 
+  mongo kesik: HATA · 30049.8 ms · ServerSelectionTimeoutError: mongo:27017: [Errno -2] Name or service not known (configured timeouts: socketTimeoutMS: 20000.0ms, connectTimeoutMS: 20000.0ms), Timeout: 30s, Topology Descrip
+    Container bsm461-mongo Started 
+  mongo sonra: belge geldi · 5.9 ms
+✓ bitti · 21:16 UTC · ayrıntılı çıktılar: /tmp/tmp.fDU2ULES1c
+══ s3dur · Delta yazması sürerken S3 duruyor · 2026-12-06 21:16 UTC
+   ✓ delta: tam yazma 15.6 s → s3a://tablolar/log_kesme
+   ── delta · s3dur_once: veri_dosyasi=14 · gecici_dosya=0 · veri_mib=37.4 · satir=2994039 · gun=14 · surum=0 · son_surum_dosyasi=14 · eski_surum_dosyasi=0 · yetim_dosya=0
+   21:17:35 yazma sürüyor (ilk görev bitti) → docker compose stop s3
+    Container bsm461-s3 Stopped 
+   21:19:40 120 s sonra yazma işi hâlâ çalışıyor (S3A yeniden deniyor) → docker compose start s3
+    Container bsm461-s3 Started 
+   21:20:05 yazma işi çıkış kodu 0 · son satırlar:
+     YAZMA BAŞLADI (delta → s3a://tablolar/log_kesme) — Ctrl+C bekleniyor
+     YAZMA BİTTİ (kesme yetişmedi)
+   ── delta · s3dur_sonra: veri_dosyasi=28 · gecici_dosya=0 · veri_mib=74.9 · satir=2994039 · gun=14 · surum=1 · son_surum_dosyasi=14 · eski_surum_dosyasi=14 · yetim_dosya=0
+✓ bitti · 21:20 UTC · ayrıntılı çıktılar: /tmp/tmp.kw9u8dY4I5
+══ kafkadur120 · Kafka 120 s durduruluyor (üretici 300 olay/s, 10 dk; akış işi açık) · 2026-12-06 21:20 UTC
+Created topic web-loglari-kafkadur120.
+   21:20:55 iş başladı (kafkadur120): ✓ 3 sorgu başladı · konu web-loglari-kafkadur120 · watermark 10 minutes · çıktı s3
+   21:23:25 docker compose stop kafka
+    Container bsm461-kafka Stopped 
+   21:23:50 Kafka kapalıyken iş: açık
+   21:25:30 docker compose start kafka
+    Container bsm461-kafka Started 
+   21:25:47 Kafka istemci kabul ediyor
+   21:26:08 akış işi ÇÖKMÜŞ — son hata satırları:
+     21:24:26 ERROR Executor: Exception in task 2.0 in stage 1085.0 (TID 9033)
+     org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-kafkadur120-3 could be determined
+     21:24:26 ERROR Executor: Exception in task 3.0 in stage 1085.0 (TID 9034)
+     org.apache.kafka.common.errors.TimeoutException: Timeout of 60000ms expired before the position for partition web-loglari-kafkadur120-0 could be determined
+   21:26:08 iş aynı komutla yeniden başlatılıyor (checkpoint'ten devam)
+   21:26:19 iş başladı (kafkadur120): ✓ 3 sorgu başladı · konu web-loglari-kafkadur120 · watermark 10 minutes · çıktı s3
+   → Kafka 'web-loglari-kafkadur120' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-kafkadur120' konusuna saniyede ~300 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   21:30:59 üretici bitti: 180000 olay gönderildi · 604 s sürdü
+   üreticinin hata satırları (librdkafka): 8 · ilk ve son:
+     %4|1796592207.491|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Disconnected (after 151130ms in state UP)
+     %3|1796592334.879|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 0ms in state CONNECT)
+   21:31:43 iş durdu (kafkadur120, SIGINT)
+  akis_kafkadur120_uretici_gonderilen                180000 adet
+  akis_kafkadur120_kafka_mesaj                       180368 adet
+  akis_kafkadur120_kafka_farkli                      180000 adet
+  akis_kafkadur120_kafka_tekrar                         368 adet
+  akis_kafkadur120_kafka_en_dolu_bolum_ortalama        1.55 oran
+  akis_kafkadur120_gecikme_gec                         8944 adet
+  akis_kafkadur120_gecikme_2dk_ustu                    7502 adet
+  akis_kafkadur120_gecikme_10dk_ustu                      0 adet
+  akis_kafkadur120_sayim_toplam                      180000 adet
+  akis_kafkadur120_sayim_sayima_girmeyen                  0 adet
+  akis_kafkadur120_sayim_sayima_girmeyen_orani          0.0 %
+  akis_kafkadur120_sayim_fazla_sayilan_pencere            0 pencere
+  akis_kafkadur120_sayim_eksik_pencere                    0 pencere
+  akis_kafkadur120_sayim_iki_kez_yazilan_yigin            0 yığın
+  akis_kafkadur120_sayim_yigin_medyan                  5.77 s
+  akis_kafkadur120_uyari_yigin_medyan                  0.95 s
+  akis_kafkadur120_uyari_gecikme_p50                   1.32 s
+  akis_kafkadur120_uyari_gecikme_p95                   2.34 s
+  akis_kafkadur120_uyari_gecikme_p99                    2.8 s
+  akis_kafkadur120_uyari_gecikme_en_buyuk             10.73 s
+  akis_kafkadur120_uyari_en_uzun_bosluk               172.0 s
+  akis_kafkadur120_yol_yigin_medyan                    5.92 s
+✓ /kit/kanit/kirilma-deneyi.csv · 22 satır
+✓ bitti · 21:32 UTC · ayrıntılı çıktılar: /tmp/tmp.AT8OzNHzKA
+══ kafkadur360 · Kafka 360 s durduruluyor (üretici 300 olay/s, 10 dk; akış işi açık) · 2026-12-06 21:32 UTC
+Created topic web-loglari-kafkadur360.
+   21:32:28 iş başladı (kafkadur360): ✓ 3 sorgu başladı · konu web-loglari-kafkadur360 · watermark 10 minutes · çıktı s3
+   21:34:58 docker compose stop kafka
+    Container bsm461-kafka Stopped 
+   21:35:21 Kafka kapalıyken iş: açık
+   21:41:02 docker compose start kafka
+    Container bsm461-kafka Started 
+   21:41:18 Kafka istemci kabul ediyor
+   21:41:39 akış işi ÇÖKMÜŞ — son hata satırları:
+     java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: metadata
+     Caused by: org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: metadata
+     java.util.concurrent.ExecutionException: org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: describeTopics
+     Caused by: org.apache.kafka.common.errors.TimeoutException: Timed out waiting for a node assignment. Call: describeTopics
+   21:41:39 iş aynı komutla yeniden başlatılıyor (checkpoint'ten devam)
+   21:41:48 iş başladı (kafkadur360): ✓ 3 sorgu başladı · konu web-loglari-kafkadur360 · watermark 10 minutes · çıktı s3
+   → Kafka 'web-loglari-kafkadur360' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-kafkadur360' konusuna saniyede ~300 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   21:42:32 üretici bitti: 180000 olay gönderildi · 604 s sürdü
+   üreticinin hata satırları (librdkafka): 15 · ilk ve son:
+     %4|1796592749.523|GETPID|rdkafka#producer-1| [thrd:main]: Failed to acquire idempotence PID from broker kafka:29092/1: Broker: Coordinator load in progress: retrying
+     %3|1796593270.560|FAIL|rdkafka#producer-1| [thrd:kafka:29092/bootstrap]: kafka:29092/1: Connect to ipv4#172.18.0.2:29092 failed: Connection refused (after 1ms in state CONNECT)
+   21:43:15 iş durdu (kafkadur360, SIGINT)
+  akis_kafkadur360_uretici_gonderilen                180000 adet
+  akis_kafkadur360_kafka_mesaj                       156924 adet
+  akis_kafkadur360_kafka_farkli                      156600 adet
+  akis_kafkadur360_kafka_tekrar                         324 adet
+  akis_kafkadur360_kafka_en_dolu_bolum_ortalama        1.54 oran
+  akis_kafkadur360_gecikme_gec                         7915 adet
+  akis_kafkadur360_gecikme_2dk_ustu                    6604 adet
+  akis_kafkadur360_gecikme_10dk_ustu                      0 adet
+  akis_kafkadur360_sayim_toplam                      156600 adet
+  akis_kafkadur360_sayim_sayima_girmeyen                  0 adet
+  akis_kafkadur360_sayim_sayima_girmeyen_orani          0.0 %
+  akis_kafkadur360_sayim_fazla_sayilan_pencere            0 pencere
+  akis_kafkadur360_sayim_eksik_pencere                    0 pencere
+  akis_kafkadur360_sayim_iki_kez_yazilan_yigin            0 yığın
+  akis_kafkadur360_sayim_yigin_medyan                  6.13 s
+  akis_kafkadur360_uyari_yigin_medyan                  0.98 s
+  akis_kafkadur360_uyari_gecikme_p50                    1.4 s
+  akis_kafkadur360_uyari_gecikme_p95                   2.39 s
+  akis_kafkadur360_uyari_gecikme_p99                   4.89 s
+  akis_kafkadur360_uyari_gecikme_en_buyuk              4.89 s
+  akis_kafkadur360_uyari_en_uzun_bosluk               409.4 s
+  akis_kafkadur360_yol_yigin_medyan                    6.11 s
+✓ /kit/kanit/kirilma-deneyi.csv · 22 satır
+✓ bitti · 21:43 UTC · ayrıntılı çıktılar: /tmp/tmp.JLDYRcHhvv
+══ tepe600 · yük saniyede 600 olay (ortalama 300, kartın tepesi 600) · 5 dk · 2026-12-06 21:43 UTC
+Created topic web-loglari-tepe600.
+   21:43:55 iş başladı (tepe600): ✓ 3 sorgu başladı · konu web-loglari-tepe600 · watermark 10 minutes · çıktı s3
+   → Kafka 'web-loglari-tepe600' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-tepe600' konusuna saniyede ~600 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   21:49:00 üretici bitti: 180000 olay gönderildi · 305 s sürdü
+   21:49:42 iş durdu (tepe600, SIGINT)
+  akis_tepe600_uretici_gonderilen                    180000 adet
+  akis_tepe600_kafka_mesaj                           180393 adet
+  akis_tepe600_kafka_farkli                          180000 adet
+  akis_tepe600_kafka_tekrar                             393 adet
+  akis_tepe600_kafka_en_dolu_bolum_ortalama            1.55 oran
+  akis_tepe600_gecikme_gec                             8984 adet
+  akis_tepe600_gecikme_2dk_ustu                        7547 adet
+  akis_tepe600_gecikme_10dk_ustu                          0 adet
+  akis_tepe600_sayim_toplam                          180000 adet
+  akis_tepe600_sayim_sayima_girmeyen                      0 adet
+  akis_tepe600_sayim_sayima_girmeyen_orani              0.0 %
+  akis_tepe600_sayim_fazla_sayilan_pencere                0 pencere
+  akis_tepe600_sayim_eksik_pencere                        0 pencere
+  akis_tepe600_sayim_iki_kez_yazilan_yigin                0 yığın
+  akis_tepe600_sayim_yigin_medyan                      5.74 s
+  akis_tepe600_uyari_yigin_medyan                      0.92 s
+  akis_tepe600_uyari_gecikme_p50                       1.31 s
+  akis_tepe600_uyari_gecikme_p95                       2.29 s
+  akis_tepe600_uyari_gecikme_p99                        2.6 s
+  akis_tepe600_uyari_gecikme_en_buyuk                  2.67 s
+  akis_tepe600_uyari_en_uzun_bosluk                     2.3 s
+  akis_tepe600_yol_yigin_medyan                        5.79 s
+✓ /kit/kanit/kirilma-deneyi.csv · 22 satır
+✓ bitti · 21:50 UTC · ayrıntılı çıktılar: /tmp/tmp.821orCnKln
+══ tepe3000 · yük saniyede 3000 olay (ortalama 300, kartın tepesi 600) · 5 dk · 2026-12-06 21:50 UTC
+Created topic web-loglari-tepe3000.
+   21:50:25 iş başladı (tepe3000): ✓ 3 sorgu başladı · konu web-loglari-tepe3000 · watermark 10 minutes · çıktı s3
+   → Kafka 'web-loglari-tepe3000' · acks=all · idempotent=açık
+   → Kafka 'web-loglari-tepe3000' konusuna saniyede ~3000 olay · geç oranı 0.05 (en fazla 10 dk) · Ctrl+C ile dur
+   21:55:49 üretici bitti: 900000 olay gönderildi · 324 s sürdü
+   21:56:32 iş durdu (tepe3000, SIGINT)
+  akis_tepe3000_uretici_gonderilen                   900000 adet
+  akis_tepe3000_kafka_mesaj                          901835 adet
+  akis_tepe3000_kafka_farkli                         900000 adet
+  akis_tepe3000_kafka_tekrar                           1835 adet
+  akis_tepe3000_kafka_en_dolu_bolum_ortalama           1.55 oran
+  akis_tepe3000_gecikme_gec                           44955 adet
+  akis_tepe3000_gecikme_2dk_ustu                      37799 adet
+  akis_tepe3000_gecikme_10dk_ustu                         0 adet
+  akis_tepe3000_sayim_toplam                         900000 adet
+  akis_tepe3000_sayim_sayima_girmeyen                     0 adet
+  akis_tepe3000_sayim_sayima_girmeyen_orani             0.0 %
+  akis_tepe3000_sayim_fazla_sayilan_pencere               0 pencere
+  akis_tepe3000_sayim_eksik_pencere                       0 pencere
+  akis_tepe3000_sayim_iki_kez_yazilan_yigin               0 yığın
+  akis_tepe3000_sayim_yigin_medyan                     6.57 s
+  akis_tepe3000_uyari_yigin_medyan                     1.08 s
+  akis_tepe3000_uyari_gecikme_p50                      1.51 s
+  akis_tepe3000_uyari_gecikme_p95                      3.37 s
+  akis_tepe3000_uyari_gecikme_p99                     19.57 s
+  akis_tepe3000_uyari_gecikme_en_buyuk                19.86 s
+  akis_tepe3000_uyari_en_uzun_bosluk                   19.8 s
+  akis_tepe3000_yol_yigin_medyan                       7.14 s
+✓ /kit/kanit/kirilma-deneyi.csv · 22 satır
+✓ bitti · 21:57 UTC · ayrıntılı çıktılar: /tmp/tmp.gRe7uNom37
+══ esdur · arama deposu duruyor: A1 araması ve Kibana · 2026-12-06 21:59 UTC
+  es_arama once: 5804 eşleşme · 63.2 ms
+  kibana once: available · 156.3 ms
+    Container bsm461-es Stopped 
+  es_arama kesik: HATA · 15506.0 ms · ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve '
+  kibana kesik: degraded · 14.4 ms
+    Container bsm461-es Started 
+   22:00:27 ES yeniden hazır: start'tan 17 s sonra
+  es_arama sonra: 5804 eşleşme · 53.4 ms
+  kibana sonra: degraded · 13.2 ms
+✓ bitti · 22:00 UTC · ayrıntılı çıktılar: /tmp/tmp.bmT4E7AZWu
+══ esdur · arama deposu duruyor: A1 araması ve Kibana · 2026-12-06 22:01 UTC
+  es_arama once: 5802 eşleşme · 25.9 ms
+  kibana once: degraded · 16.0 ms
+    Container bsm461-es Stopped 
+  es_arama kesik: HATA · 15528.0 ms · ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve '
+  kibana kesik: degraded · 11.2 ms
+    Container bsm461-es Started 
+   22:01:57 ES yeniden hazır: start'tan 16 s sonra
+   22:02:54 Kibana: available · ES start'tan 73 s sonra
+  es_arama sonra: 5802 eşleşme · 47.9 ms
+  kibana sonra: available · 12.6 ms
+✓ bitti · 22:02 UTC · ayrıntılı çıktılar: /tmp/tmp.gKyKEGHVaz
+══ esdur · arama deposu duruyor: A1 araması ve Kibana · 2026-12-06 22:03 UTC
+  es_arama once: 5802 eşleşme · 25.5 ms
+  kibana once: available · 14.6 ms
+    Container bsm461-es Stopped 
+  es_arama kesik: HATA · 15517.7 ms · ConnectionError: Connection error caused by: ConnectionError(Connection error caused by: NameResolutionError(HTTPConnection(host='elasticsearch', port=9200): Failed to resolve '
+  kibana kesik: degraded · 11.5 ms
+    Container bsm461-es Started 
+   22:03:44 ES yeniden hazır: start'tan 16 s sonra
+   22:03:49 Kibana: available · ES start'tan 21 s sonra
+  es_arama sonra: 5802 eşleşme · 70.3 ms
+  kibana sonra: available · 15.3 ms
+✓ bitti · 22:03 UTC · ayrıntılı çıktılar: /tmp/tmp.u4hH3GJCQg

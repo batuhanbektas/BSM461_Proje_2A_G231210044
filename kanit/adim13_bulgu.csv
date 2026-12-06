@@ -1,0 +1,29 @@
+ad,deger,birim,nasil_olculdu
+kirli_ham_olay_zamani_eksik,0,satır,"ham JSON · '""olay_zamani"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_olay_zamani_bos,0,satır,"ham JSON · ""olay_zamani"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_ip_eksik,424,satır,"ham JSON · '""ip"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_ip_bos,388,satır,"ham JSON · ""ip"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_yontem_eksik,451,satır,"ham JSON · '""yontem"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_yontem_bos,442,satır,"ham JSON · ""yontem"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_yol_eksik,432,satır,"ham JSON · '""yol"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_yol_bos,417,satır,"ham JSON · ""yol"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_durum_eksik,409,satır,"ham JSON · '""durum"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_durum_bos,448,satır,"ham JSON · ""durum"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_bayt_eksik,423,satır,"ham JSON · '""bayt"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_bayt_bos,423,satır,"ham JSON · ""bayt"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_sure_ms_eksik,400,satır,"ham JSON · '""sure_ms"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_sure_ms_bos,429,satır,"ham JSON · ""sure_ms"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_ajan_eksik,466,satır,"ham JSON · '""ajan"":' anahtarı yok · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_ham_ajan_bos,431,satır,"ham JSON · ""ajan"": null · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_karantina_toplam,5968,satır,s3a://tablolar/log_kirli · count() · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek
+kirli_karantina_birden_cok_alan,0,satır,bos_alanlar'da birden çok alan olan satır · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek
+kirli_karantina_ip_takma,809,satır,"yalnızca ip_takma boş (Delta'da ip → ip_takma, KVKK) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_karantina_yontem,892,satır,"yalnızca yontem boş (Delta'da ip → ip_takma, KVKK) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_karantina_yol,845,satır,"yalnızca yol boş (Delta'da ip → ip_takma, KVKK) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_karantina_durum,854,satır,"yalnızca durum boş (Delta'da ip → ip_takma, KVKK) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_karantina_bayt,845,satır,"yalnızca bayt boş (Delta'da ip → ip_takma, KVKK) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_karantina_sure_ms,828,satır,"yalnızca sure_ms boş (Delta'da ip → ip_takma, KVKK) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_karantina_ajan,895,satır,"yalnızca ajan boş (Delta'da ip → ip_takma, KVKK) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek"
+kirli_delta_satir,2994039,satır,s3a://tablolar/log · count() · kirli satırlar da içinde (atılmadı) · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek
+akis_patlama_sayim_satir,26,satır,s3a://tablolar/akis/patlama → analiz/sonuc/akis_patlama_sayim.csv · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek
+akis_patlama_uyarilar_satir,10,satır,s3a://tablolar/akis/patlama → analiz/sonuc/akis_patlama_uyarilar.csv · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044 · Spark 3.5.3 local · 20 çekirdek

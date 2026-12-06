@@ -140,6 +140,9 @@ uyari_yuk_deneyi() {                           # uyarı yazma yolunun en kötü 
 
 # Aynı anda başka bir akış işi ya da üretici çalışıyorsa deney geçersiz olur (makineyi paylaşır, gecikmeler bozulur).
 calisan() { docker compose exec -T "$1" sh -c "for p in /proc/[0-9]*; do tr '\0' ' ' < \$p/cmdline 2>/dev/null; echo; done" | grep "$2" | grep -v "for p in"; }
+# is/kirilma_deneyi.sh (Adım 14) bu dosyayı "source" ile okuyup yukarıdaki fonksiyonları kullanıyor; aşağısı yalnızca
+#   bu betik doğrudan çalıştırılınca.
+[ "${BASH_SOURCE[0]}" != "$0" ] && return 0
 if calisan spark akis_iskelet.py || calisan araclar uretici.py; then
   echo "⚠️ başka bir akış işi ya da üretici çalışıyor (yukarıda) — önce durdurun"; exit 1
 fi

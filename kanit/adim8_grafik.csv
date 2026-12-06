@@ -18,3 +18,6 @@ grafik_s4_bot_orani_en_yuksek,34.06,%,US · kurumsal (6 IP) · analiz/grafikler.
 kirli_s3_istek_toplam,2994039,adet,soru 3 · istek sayımına giren satır (hiçbiri atılmadı) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
 kirli_s3_5xx_paydasi_disi,854,adet,soru 3 · durum boş → 5xx oranının paydasına girmedi (istek sayımına girdi) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
 kirli_s4_disarida,1704,adet,soru 4 · ip ya da ajan boş → join'e girmedi · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_akis_dakika_5xx_patlama_oncesi,4.1,%,deney patlama · TR 21:59 dakikası · 5xx ÷ durumu dolu · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_akis_dakika_5xx_patlama,80.6,%,deney patlama · TR 22:00 dakikası (patlamanın ilk dakikası) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044
+grafik_akis_dakika_5xx_patlama_ort,80.1,%,deney patlama · TR 22:00–22:09 dakikalarının ortalaması (üretici: 20 dk boyunca %80) · analiz/grafikler.py · is/toplu_is.py çıktısı · 3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044

@@ -119,6 +119,7 @@ indekssiz sorgu IP sayısıyla büyüyor. Karar indeksten yana. [Yorum — daha 
 ## Garanti (Adım 5 tablosuna, satır "Toplu/Akış → Servis deposu")
 - Kopya: 1 (tek mongod; gerçekte 3 üyeli replica set).
 - Sıra: gerekmiyor — her yükleme sonucun tamamını `_id` ile yeniden yazıyor.
-- Bölünme: yükleme hata verir; yeniden çalıştırmak güvenli (idempotent). [ölçülmedi — Z11]
-- CAP/PACELC (Adım 7 taslağıyla uyumlu): replica set'te ikincillerden okumaya izin verilirse PA/EL — eski ama
-  hızlı cevap. Sonuç günde bir kez değiştiği için birkaç saniyelik eskilik sorun değil. [Yorum]
+- Bölünme: depo durunca sorgu 30 s bekleyip `ServerSelectionTimeoutError` veriyor, depo açılınca ilk sorgu cevap
+  veriyor (Adım 14, `kirilma_mongo_*`). Yükleme hata verir; yeniden çalıştırmak güvenli (idempotent).
+- CAP/PACELC (Adım 7): PA/EC — bölünmede ikincillerden okumaya izin (bayat ama cevap var; sonuç günde bir değişiyor),
+  normal günde birincilden tutarlı okuma (p99 0,34 ms, sınırın çok altında).

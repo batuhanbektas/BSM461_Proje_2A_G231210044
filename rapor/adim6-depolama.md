@@ -43,7 +43,7 @@ Alternatifler: snappy (Spark varsayılanı, en büyük), gzip (eşdeğer boyut).
 |---|---|---|
 | Dosya sayısı | 98 | 14 |
 | Ortalama dosya | 0,47 MiB | 2,68 MiB |
-| Toplam (zstd) | 46,4 MiB | 37,5 MiB |
+| Toplam (zstd) | 46,4 MiB | 37,5 MiB (14 × 2,68, hesap) |
 | Aynı sorgu, 5 tekrar dönüşümlü, medyan | 1,38 s | 0,73 s (1,9 kat) |
 | Satır | 2.994.039 | 2.994.039 |
 

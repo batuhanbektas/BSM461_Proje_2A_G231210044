@@ -4,9 +4,10 @@
 Bilgisayarda çalışır (kapsayıcıda matplotlib yok):
   pip install matplotlib
   python analiz/grafikler.py
+Adım 13: Şekil 4 akış çıktısından (analiz/sonuc/akis_patlama_*.csv — önce is/bulgu_olcum.py çalışmalı).
 Çıktı: analiz/grafik/*.png · kanit/adim8_grafik.csv (bulgu cümlelerindeki sayılar, olcumler.csv sütunlarıyla)
 """
-import csv, os
+import csv, os, statistics
 from collections import defaultdict
 import matplotlib
 matplotlib.use("Agg")
@@ -142,6 +143,42 @@ kaydet("kirli_s3_istek_toplam", sum(istek.values()), "adet", "soru 3 · istek sa
 kaydet("kirli_s3_5xx_paydasi_disi", sum(istek.values()) - sum(durumlu.values()), "adet",
        "soru 3 · durum boş → 5xx oranının paydasına girmedi (istek sayımına girdi)")
 kaydet("kirli_s4_disarida", sum(istek.values()) - toplam, "adet", "soru 4 · ip ya da ajan boş → join'e girmedi")
+
+# ── Adım 13 (isteğe bağlı) · akış çıktısından: patlama deneyinde dakika başına 5xx oranı ──────────────
+# Girdi: analiz/sonuc/akis_patlama_*.csv (is/bulgu_olcum.py, Adım 11'in s3a://tablolar/akis/patlama/ tablolarından).
+# İş TR 21:55:33'te başladı; daha önceki dakikalarda yalnızca geç gelen olaylar var → grafik 21:55'ten başlıyor,
+# son dakika (22:10) üretici durduğu için yarım → dışarıda.
+akis = [r for r in oku("akis_patlama_sayim") if "21:55" <= r["dakika_tr"][11:] <= "22:09"]
+dk = [r["dakika_tr"][11:] for r in akis]
+dk_oran = [100 * int(r["hata_5xx"]) / int(r["durumlu"]) for r in akis]
+pencere = {}                                                        # 5 dk kayan pencere, bitişine göre (soru 1)
+for i in range(4, len(akis)):
+    p = akis[i - 4:i + 1]
+    pencere[i] = 100 * sum(int(r["hata_5xx"]) for r in p) / sum(int(r["durumlu"]) for r in p)
+fig, ax = plt.subplots(figsize=(9, 4.4))
+x = list(range(len(akis)))
+ax.bar(x, dk_oran, color=MAVI, width=0.75, label="dakikalık 5xx oranı")
+ax.plot(list(pencere), list(pencere.values()), color=MAVI_KOYU, linewidth=2, marker="o", markersize=4,
+        label="son 5 dakikanın oranı (pencere bitişinde)")
+ax.axhline(20, color=IKINCIL, linewidth=1, linestyle="--")
+ax.text(-0.4, 20.8, "uyarı eşiği %20", va="bottom", ha="left", color=IKINCIL, fontsize=10)
+ilk = dk.index("22:01")
+ax.annotate("ilk uyarı 22:01:00\npatlamadan 60 s sonra\n(o an pencerede %22,9)", xy=(ilk, 20), xytext=(-0.4, 36),
+            fontsize=10, color=MUREKKEP, arrowprops={"arrowstyle": "->", "color": IKINCIL})
+ax.set_xticks(x, dk, rotation=45)
+ax.set_xlabel("Türkiye saati (2026-12-05)")
+ax.set_ylabel("5xx oranı (%)")
+ax.set_title("Akış: büyük 5xx patlaması (deney patlama, Adım 11)", loc="left")
+ax.set_ylim(0, 100)
+ax.legend(loc="upper left", frameon=False, fontsize=9)
+ax.grid(axis="x", visible=False)
+fig.savefig(os.path.join(CIKTI, "akis_patlama_5xx.png"), bbox_inches="tight")
+plt.close(fig)
+once, sonra = dk_oran[dk.index("21:59")], dk_oran[dk.index("22:00")]
+kaydet("grafik_akis_dakika_5xx_patlama_oncesi", round(once, 1), "%", "deney patlama · TR 21:59 dakikası · 5xx ÷ durumu dolu")
+kaydet("grafik_akis_dakika_5xx_patlama", round(sonra, 1), "%", "deney patlama · TR 22:00 dakikası (patlamanın ilk dakikası)")
+kaydet("grafik_akis_dakika_5xx_patlama_ort", round(statistics.mean(dk_oran[dk.index("22:00"):]), 1), "%",
+       "deney patlama · TR 22:00–22:09 dakikalarının ortalaması (üretici: 20 dk boyunca %80)")
 
 with open(os.path.join(KOK, "kanit", "adim8_grafik.csv"), "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)

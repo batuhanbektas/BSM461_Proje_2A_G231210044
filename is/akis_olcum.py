@@ -13,7 +13,7 @@ Akış sonucu: s3a://tablolar/akis/<ad>/sayim (ve sayim_karsilastirma) — 1 dk 
   pencere başına gerçek ↔ tablo: tablo > gerçek olan pencere = iki kez sayma.
 Gecikme (soru 1): /tmp/akis_ilerleme_<ad>.jsonl — uyari sorgusunun her yığını: yığın bitişi − yığındaki en yeni olay zamanı.
 Yeniden yazılan yığın: Delta geçmişinde aynı "<tablo> yığın N" etiketi (userMetadata) birden çok kez.
-Sonuç: kanit/adim11_akis.csv'ye eklenir (aynı adlı satırlar değiştirilir).
+Sonuç: kanit/adim11_akis.csv'ye eklenir (aynı adlı satırlar değiştirilir); Adım 14'te --csv kanit/kirilma-deneyi.csv.
 """
 import argparse, csv, json, os, statistics
 from datetime import datetime
@@ -29,12 +29,14 @@ ap.add_argument("--karsilastirma-wm", default=None)
 ap.add_argument("--not", dest="aciklama", default="")
 ap.add_argument("--satir-adi", default=None, help="csv satır adlarındaki deney adı (varsayılan --ad)")
 ap.add_argument("--ilerleme-ozet", nargs="*", default=None)
+ap.add_argument("--csv", default="/kit/kanit/adim11_akis.csv", help="Adım 14 kırılma deneyleri: /kit/kanit/kirilma-deneyi.csv")
+ap.add_argument("--hiz", type=int, default=300, help="üreticinin saniyedeki olay sayısı (yalnızca açıklama için)")
 a = ap.parse_args()
 
-CSV = "/kit/kanit/adim11_akis.csv"
+CSV = a.csv
 spark = SparkSession.builder.appName("adim11-akis-olcum").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
-MAKINE = f"Spark {spark.version} local · {os.cpu_count()} çekirdek · Kafka 4.0.0 tek düğüm · üretici saniyede ~300 olay"
+MAKINE = f"Spark {spark.version} local · {os.cpu_count()} çekirdek · Kafka 4.0.0 tek düğüm · üretici saniyede ~{a.hiz} olay"
 satirlar = []
 
 
@@ -130,6 +132,16 @@ else:
                 kaydet(f"akis_{P}_uyari_gecikme_p{q}", round(yuzdelik(g, q), 2), "s",
                        f"yığın bitişi − yığındaki en yeni olayın zamanı · {len(g)} yığın · tetik 2 s · {VERI}")
             kaydet(f"akis_{P}_uyari_gecikme_en_buyuk", round(max(g), 2), "s", f"aynı · {VERI}")
+            kaydet(f"akis_{P}_uyari_5s_asan_yigin", sum(1 for x in g if x > 5), "yığın",
+                   f"gecikmesi senaryo kartının 5 s sınırını aşan uyarı yığını / {len(g)} · {VERI}")
+            # Adım 14: veri gelmeyen aralık (Kafka kesintisi) — iki dolu yığının başlangıçları arasındaki en uzun süre
+            bas = sorted(zaman(p["timestamp"]).timestamp() for p in ps)
+            ara = [(y - x, x) for x, y in zip(bas, bas[1:])]
+            if ara:
+                en, t0 = max(ara)
+                kaydet(f"akis_{P}_uyari_en_uzun_bosluk", round(en, 1), "s",
+                       f"veri içeren iki uyarı yığınının başlangıcı arasındaki en uzun süre (tetik 2 s) · "
+                       f"{datetime.utcfromtimestamp(t0).strftime('%H:%M:%S')} UTC'den sonra · {VERI}")
 
 eski = []
 if os.path.exists(CSV):

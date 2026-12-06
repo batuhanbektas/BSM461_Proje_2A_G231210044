@@ -49,30 +49,9 @@ Toplu:
 ## KVKK notu (Bölüm 10 · Z10)
 
 - IP adresi kişiyi tanımlayabilir, kişisel veri sayılır.
-- Karar: **tuzlu hash (takma ad).** Toplu iş ham JSON'u okuyup temizledikten sonra, işlenmiş katmana yazmadan önce
-  `ip`'yi `ip_takma` = HMAC-SHA256(gizli tuz, ip) ile değiştiriyor (`is/kvkk.py`, `is/toplu_is.py`).
-  `ip_bilgisi.csv` de aynı tuzla takma ada çevriliyor; ülke/kurum join'i takma ad üzerinden yapılıyor.
-- Neden: eşleme birebir → IP başına sayım (sıcak IP, bot oranı, Z3 sıcak nokta) ve join olduğu gibi korunuyor.
+- Karar: **tuzlu hash (takma ad)** — HMAC-SHA256(gizli tuz, ip); IP başına sayım ve join korunuyor.
   Alternatifler: son okteti maskelemek (IP başına analiz /24'e düşer), hiç saklamamak (IP başına soru cevaplanamaz).
-
-| Nerede | IP nasıl | Neden |
-|---|---|---|
-| Kafka `web-loglari` (anahtar ve değer) | ham | üretici gönderiyor; akış işi IP'yi kullanmıyor, akış tablolarında IP yok. Saklama Kafka varsayılanı (7 gün) |
-| `s3://ham/log/`, `s3://ham/boyut/log/ip_bilgisi.csv` | ham | tek doğru kaynak: tuz değişirse (sızarsa) bütün takma adlar buradan yeniden üretilir |
-| `s3://islenmis/log/` (Parquet), `s3://tablolar/log` ve `log_kirli` (Delta) | `ip_takma` | işlenmiş katman, bütün analizler buradan |
-| `s3://islenmis/sonuc/ip_ozet/`, MongoDB `ip_ozet` | `ip_hash` (= `ip_takma`) | servis deposu (Adım 9) |
-| Elasticsearch `web-loglari`, Kibana | `ip_takma` | arama ve pano (Adım 12) |
-
-- **Ham katman:** saklama 365 gün (senaryo kartı). Kişisel veri içerdiği için yalnızca toplu iş okumalı; pano, servis
-  deposu ve arama ham IP görmüyor. Kitte S3 tek kullanıcılı (tek erişim anahtarı), erişim kısıtı uygulanmadı — kit
-  sadeleştirmesi; gerçek sistemde kova politikasıyla yalnızca toplu işin kimliğine okuma izni verilir.
-- **Tuz depoda yok:** proje kökündeki `.env` dosyasında (git'e girmez, örnek `.env.ornek`), `docker-compose.yml` ile
-  Spark'a geçiyor. Tuz yoksa iş başlamadan duruyor. Takma ad Python UDF'siyle hesaplanıyor; Spark ifadesiyle
-  hesaplansaydı tuzdan türeyen sabitler `explain` çıktısına (depodaki `kanit/explain-*.txt`) düşerdi.
-- Sınır: takma ad anonim değildir; KVKK kapsamında kişisel veri olmaya devam eder. Tuzu bilen biri 2.000 IP'yi tek
-  tek deneyerek geri çevirebilir → koruma tuzun gizliliğine bağlı.
-- Kanıt dosyalarındaki örnek IP'ler (`kusur_raporu.txt`, `veri_parmak_izi.txt`, `explain-toplu-iskelet.txt`) ham
-  katmanın incelemesinden. Üretici sentetik ve özel ağ aralığında (10.0.0.0/8) IP üretiyor; gerçek bir kişiye ait değil.
+- Son hâli (nerede ne tutuluyor, tuz, bedeli, sınırları): `rapor/adim13-bulgular.md` §10.1 (Adım 13).
 
 ## Ölçek (Bölüm 4 · Z1)
 
@@ -94,5 +73,9 @@ Hesap: olay/s × 178,9 B × 86.400 s × 365 gün (ondalık birim: 1 GB = 10^9 B)
 - Ortalama mı tepe mi: **depolama ortalamaya göre** (yıllık toplam ortalamadan gelir), **alım ve akış kapasitesi tepeye göre**
   (uyarı 5 sn'de çıkmalı; en yoğun saatte geri kalırsak bu şart bozulur).
 - Parquet'e geçince (hesap, Adım 6 oranıyla): JSON/Parquet oranı snappy'de 8,7 kat (514,6 ÷ 59,2 MiB), zstd'de 11,1 kat (514,6 ÷ 46,4 MiB; IP takma adlı Parquet) → yılda 1,69 TB ham veri ≈ 0,19 TB (snappy) ya da ≈ 0,15 TB (zstd). Kaynak: `kanit/olcumler.csv` json_toplam_boyut, parquet_*_boyut. Kodek kararı: zstd (Adım 6)
-- Tek makine mi: [KAYNAK: H1 eşik tablosu — ders slaytından eşikler alınıp karşılaştırılacak]
-- İlk tıkanan bileşen: [HİPOTEZ, Z11'de --hiz ile denenecek]
+- Tek makine mi (H01 §7 eşik tablosu): işlenmiş veri yılda ≈ 0,15 TB (zstd) → "100–500 GB: belleğe sığmaz, diske
+  sığar — hâlâ tek makine"; ham arşiv 1,69 TB → "500 GB – birkaç TB: tek sunucuda mümkün ama zorlanır". 10 katında ham
+  arşiv 16,9 TB ve büyüyor → "dağıtık sistem"; 100 katında (169 TB) tartışmasız dağıtık.
+- İlk tıkanan bileşen (Adım 14'te ölçüldü, `--hiz`): kartın tepesinde (600 olay/s) sorun yok, uyarı gecikmesi p99 2,60 s.
+  10 katında (3.000 olay/s) akış işi: uyarı gecikmesi p99 19,57 s (sınır 5 s), durumlu sorguların yığınları 27–30 s.
+  Kafka değil: en dolu bölüm ≈ 1.160 olay/s, tek bölümün kapasitesi 159.188 olay/s (hesap).

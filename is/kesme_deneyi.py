@@ -24,11 +24,12 @@ ap.add_argument("--hedef", required=True, choices=["delta", "parquet"])
 ap.add_argument("--asama", required=True, choices=["hazirla", "yaz", "kontrol"])
 ap.add_argument("--etiket", default="", help="kontrol: once / sonra")
 ap.add_argument("--not", dest="aciklama", default="", help="kontrol: kesmenin nasıl yapıldığı (csv'ye yazılır)")
+ap.add_argument("--csv", default="/kit/kanit/adim10_kesme.csv", help="Adım 14 (S3 kesintisi): /kit/kanit/kirilma-deneyi.csv")
 a = ap.parse_args()
 
 KAYNAK = "s3a://tablolar/log"
 HEDEF = {"delta": "s3a://tablolar/log_kesme", "parquet": "s3a://islenmis/log_kesme"}[a.hedef]
-CSV = "/kit/kanit/adim10_kesme.csv"
+CSV = a.csv
 spark = SparkSession.builder.appName(f"adim10-kesme-{a.hedef}-{a.asama}").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
 spark.conf.set("spark.sql.parquet.compression.codec", "zstd")
