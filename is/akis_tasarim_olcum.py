@@ -2,6 +2,7 @@
 """Adım 11 · Z8 tasarım ölçümleri (toplu veriden) — Kafka bölüm sayısı/anahtar ve akış sorusu 1'in 5xx eşiği.
 
 Önkoşul: is/toplu_is.py --sablon log çalışmış olmalı (s3a://tablolar/log, 14 gün).
+  Bölüm 1 ham katmandan (s3a://ham/log/): Kafka anahtarı ham IP, Delta'da ise takma ad var (KVKK).
 Çalıştırma:
   docker compose exec spark spark-submit is/akis_tasarim_olcum.py
 
@@ -17,6 +18,7 @@ Sonuç: ekrana ve kanit/adim11_tasarim.csv dosyasına.
 """
 import csv, os, zlib
 from pyspark.sql import SparkSession, functions as F, Window
+from pyspark.sql.types import StructType, StructField, StringType, LongType, DoubleType
 
 spark = SparkSession.builder.appName("adim11-akis-tasarim").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
@@ -32,12 +34,22 @@ def kaydet(ad, deger, birim, nasil):
 
 tablo = spark.read.format("delta").load("s3a://tablolar/log")
 toplam = tablo.count()
+# Kafka'nın anahtarı ham IP (üretici) → bölüm hesabı ham IP ile yapılmalı. Delta'da IP takma ad (KVKK), bu yüzden
+#   bölüm 1 ham katmandan, toplu_is.py ile aynı temizlikle (olay_zamani boş olanı at, tekrarı at) okunuyor.
+SEMA = StructType([
+    StructField("olay_zamani", StringType()), StructField("ip", StringType()),
+    StructField("yontem", StringType()), StructField("yol", StringType()),
+    StructField("durum", LongType()), StructField("bayt", LongType()),
+    StructField("sure_ms", DoubleType()), StructField("ajan", StringType())])
+ham = (spark.read.schema(SEMA).json("s3a://ham/log/").withColumn("olay_zamani", F.to_timestamp("olay_zamani"))
+            .dropna(subset=["olay_zamani"]).dropDuplicates())
+assert ham.count() == toplam, "ham katmanın temiz hâli Delta ile aynı satır sayısını vermedi"
 
 # ── 1. Bölüm çarpıklığı ────────────────────────────────────────────────────
 # Üretici anahtarı str(o.get("ip", "")) ile yazıyor: boş ip → "None" anahtarı (kirli satır, ihmal edilebilir)
 ip_say = [(r["ip"] if r["ip"] is not None else "None", r["n"])
-          for r in tablo.groupBy("ip").agg(F.count("*").alias("n")).collect()]
-ipyol_say = [(f"{r['ip']}|{r['yol']}", r["n"]) for r in tablo.groupBy("ip", "yol").agg(F.count("*").alias("n")).collect()]
+          for r in ham.groupBy("ip").agg(F.count("*").alias("n")).collect()]
+ipyol_say = [(f"{r['ip']}|{r['yol']}", r["n"]) for r in ham.groupBy("ip", "yol").agg(F.count("*").alias("n")).collect()]
 for ad, sayim in [("ip", ip_say), ("ipyol", ipyol_say)]:
     for n in (1, 2, 3, 4, 6, 8, 12):
         bolum = [0] * n

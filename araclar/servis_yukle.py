@@ -11,6 +11,8 @@ Veritabanı bsm461, üç koleksiyon (veri modeli: rapor/adim9-servis.md):
   bot_grup        _id "TR|veri-merkezi"                  ← soru 4 · 16 belge
   ip_ozet         _id ip_hash (HMAC-SHA256)              ← IP özeti · ülke/kurum ve günlük dizi belgeye GÖMÜLÜ
 Her belge _id ile değiştir-ya-da-ekle (upsert) yazılır → betik kaç kez çalışırsa çalışsın aynı sonuç (idempotent).
+Yeni sonuçta olmayan _id'ler silinir: koleksiyon her yüklemeden sonra toplu işin son sonucuyla birebir aynı
+(ör. IP_TUZ değişince eski takma adlı ip_ozet belgeleri kalmaz).
 """
 import time
 from datetime import datetime, timezone
@@ -55,6 +57,7 @@ def yukle():
     sayilar = {}
     for ad, docs in belgeler().items():
         vt[ad].bulk_write([ReplaceOne({"_id": d["_id"]}, d, upsert=True) for d in docs], ordered=False)
+        vt[ad].delete_many({"_id": {"$nin": [d["_id"] for d in docs]}})      # son sonuçta olmayan eski belgeler
         sayilar[ad] = vt[ad].count_documents({})
     # "En çok istek atan N IP" deseni için (E4). saatlik_trafik ve bot_grup için _id indeksi yetiyor.
     vt.ip_ozet.create_index([("istek", DESCENDING)], name="istek_azalan")

@@ -1,11 +1,8 @@
-# delta_deney.py · DESCRIBE HISTORY delta.`s3a://tablolar/log` · 2026-12-05 09:47:04 UTC
+# delta_deney.py · DESCRIBE HISTORY delta.`s3a://tablolar/log` · 2026-12-06 20:47:59 UTC
 +-------+-------------------+---------+---------------------------------------------+-------------+-----+
 |version|timestamp          |operation|parametreler                                 |yazilan_satir|dosya|
 +-------+-------------------+---------+---------------------------------------------+-------------+-----+
-|0      |2026-12-05 07:15:45|WRITE    |{mode -> Overwrite, partitionBy -> ["tarih"]}|2994039      |14   |
-|1      |2026-12-05 07:40:12|WRITE    |{mode -> Overwrite, partitionBy -> ["tarih"]}|2994039      |14   |
-|2      |2026-12-05 07:41:20|WRITE    |{mode -> Overwrite, partitionBy -> ["tarih"]}|2994039      |14   |
-|3      |2026-12-05 08:02:07|WRITE    |{mode -> Overwrite, partitionBy -> ["tarih"]}|2994039      |14   |
-|4      |2026-12-05 09:46:49|WRITE    |{mode -> Append, partitionBy -> ["tarih"]}   |199613       |1    |
-|5      |2026-12-05 09:47:00|RESTORE  |{version -> 3, timestamp -> null}            |NULL         |NULL |
+|0      |2026-12-06 20:37:06|WRITE    |{mode -> Overwrite, partitionBy -> ["tarih"]}|2994039      |14   |
+|1      |2026-12-06 20:47:39|WRITE    |{mode -> Append, partitionBy -> ["tarih"]}   |199613       |1    |
+|2      |2026-12-06 20:47:53|RESTORE  |{version -> 0, timestamp -> null}            |NULL         |NULL |
 +-------+-------------------+---------+---------------------------------------------+-------------+-----+

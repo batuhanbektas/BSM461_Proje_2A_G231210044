@@ -11,8 +11,9 @@ Hedef: indeks web-loglari (her çalıştırmada silinip yeniden kurulur → yeni
 Sorgular ve analizör karşılaştırması: araclar/arama_olcum.py
 Bağlantılı hafta: H8 (ters indeks, analiz zinciri, BM25, eşleme)
 """
-import csv, hashlib, hmac, json, os, time, urllib.request
+import csv, json, os, time, urllib.request
 from pyspark.sql import SparkSession, functions as F
+from kvkk import takma_ad
 
 ES, INDEKS = "http://elasticsearch:9200", "web-loglari"
 CSV = "/kit/kanit/adim12_arama.csv"
@@ -35,7 +36,7 @@ def istek(yontem, yol, govde=None):
 #   - yol: keyword (tam eşleşme, toplama) + yol.agac (path_hierarchy: "/urun/241" → "/urun", "/urun/241";
 #     "/urun" araması bütün ürün sayfalarını bulur) + yol.standart (standard analizör, karşılaştırma için).
 #   - ajan: text, standard analizör ("Googlebot/2.1" → googlebot, 2.1) + ajan.ham keyword (tam değer, toplama).
-#   - ip yok: KVKK (Adım 3-4) → ip_takma = HMAC-SHA256(IP_TUZ), toplu işteki ip_ozet ile aynı takma ad.
+#   - ip yok: KVKK (Adım 3-4) → Delta'daki ip_takma = HMAC-SHA256(IP_TUZ, ip) olduğu gibi gelir (MongoDB ip_ozet ile aynı).
 #   - Türkçe analizör yok: yol ve ajan değerleri ASCII ve İngilizce kalıplar; kök bulacak Türkçe metin yok (şablon 4'ün işi).
 #   - 1 birincil parça, 0 kopya: tek düğüm (kopya konacak ikinci düğüm yok); 3 M belge tek parçaya rahat sığıyor.
 AYAR = {
@@ -60,22 +61,11 @@ spark = SparkSession.builder.appName("adim12-arama-yukle").getOrCreate()
 spark.sparkContext.setLogLevel("WARN")
 MAKINE = f"Spark {spark.version} local · {os.cpu_count()} çekirdek · Elasticsearch 8.15.3 tek düğüm (heap 768 MiB)"
 
-TUZ = os.environ.get("IP_TUZ")
-if not TUZ:
-    TUZ = "gelistirme-tuzu"
-    print("UYARI: IP_TUZ verilmedi, geliştirme tuzu kullanılıyor — gerçek sistemde gizli bir tuz verin")
-
-
-@F.udf("string")
-def ip_takma(ip):
-    return hmac.new(TUZ.encode(), ip.encode(), hashlib.sha256).hexdigest()
-
-
-tablo = spark.read.format("delta").load("s3a://tablolar/log")
-# Takma ad boyut tablosunda hesaplanıyor (2.000 IP), olaylara join ile geliyor → UDF 3 M kez değil 2.000 kez çalışıyor.
+tablo = spark.read.format("delta").load("s3a://tablolar/log")            # ip_takma zaten takma ad (toplu_is.py)
+# ülke/kurum: boyut tablosu da aynı tuzla takma ada çevrilip takma ad üzerinden join (toplu_is.py soru 4 ile aynı)
 ipb = (spark.read.option("header", True).csv("s3a://ham/boyut/log/ip_bilgisi.csv")
-            .select("ip", "ulke", "kurum_turu").withColumn("ip_takma", ip_takma("ip")))
-belgeler = (tablo.join(F.broadcast(ipb), "ip", "left")
+            .select(takma_ad("ip").alias("ip_takma"), "ulke", "kurum_turu"))
+belgeler = (tablo.join(F.broadcast(ipb), "ip_takma", "left")
                  .select("olay_zamani", "ip_takma", "ulke", "kurum_turu", "yontem", "yol",
                          F.col("durum").cast("short").alias("durum"), F.col("bayt").cast("int").alias("bayt"),
                          F.col("sure_ms").cast("int").alias("sure_ms"), "ajan"))
@@ -92,6 +82,18 @@ sure = time.time() - t0
 istek("PUT", f"/{INDEKS}/_settings", {"index": {"refresh_interval": "1s"}})
 istek("POST", f"/{INDEKS}/_refresh")
 istek("POST", f"/{INDEKS}/_forcemerge?max_num_segments=1")   # boyut ölçümü kararlı olsun (yükleme sonrası birleştirme)
+istek("POST", f"/{INDEKS}/_flush")
+# Birleştirme dönünce eski segmentlerin dosyaları hemen silinmeyebiliyor: boyut ve sorgu ölçümü (arama_olcum.py) eski
+#   dosyalar diskten kalkmadan alınırsa indeks olduğundan büyük, sorgular yavaş çıkıyor (bir çalıştırmada 502 MiB
+#   ölçüldü, sonra 315 MiB). Tek segment kalana ve boyut iki okumada aynı olana kadar bekleniyor.
+onceki = None
+for _ in range(120):
+    ist = istek("GET", f"/{INDEKS}/_stats/store,segments")["indices"][INDEKS]["primaries"]
+    simdiki = (ist["segments"]["count"], ist["store"]["size_in_bytes"])
+    if simdiki[0] == 1 and simdiki == onceki:
+        break
+    onceki = simdiki
+    time.sleep(5)
 sayi = istek("GET", f"/{INDEKS}/_count")["count"]
 ist = istek("GET", f"/{INDEKS}/_stats/store,docs")["indices"][INDEKS]["primaries"]
 boyut = ist["store"]["size_in_bytes"] / 2**20
@@ -109,7 +111,7 @@ kaydet("es_yukleme_suresi", round(sure, 1), "s", f"Spark → ES (elasticsearch-s
 kaydet("es_yukleme_hizi", round(sayi / sure), "belge/s", f"belge ÷ yükleme süresi · {V}")
 kaydet("es_belge_sayisi", sayi, "adet", f"_count, yenilemeden sonra · Delta satır sayısı {kaynak} · {V}")
 kaydet("es_kaynak_fark", kaynak - sayi, "adet", f"Delta satırı − ES belgesi (0 = eksiksiz) · {V}")
-kaydet("es_indeks_boyutu", round(boyut, 1), "MiB", f"_stats store (birincil, forcemerge 1 segmentten sonra) · Parquet zstd aynı veri 42,6 MiB (Adım 6) · {V}")
+kaydet("es_indeks_boyutu", round(boyut, 1), "MiB", f"_stats store (birincil, forcemerge 1 segmentten sonra) · Parquet zstd aynı veri 46,4 MiB (Adım 6) · {V}")
 kaydet("es_belge_basina_bayt", round(boyut * 2**20 / sayi, 1), "B", f"indeks boyutu ÷ belge · JSON olay ortalaması 178,9 B · {V}")
 
 eski = []

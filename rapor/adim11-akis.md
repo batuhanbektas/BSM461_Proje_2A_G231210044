@@ -12,9 +12,10 @@ Makine: Windows 11, Docker Desktop (WSL2), Kafka 4.0.0 tek düğüm, Spark 3.5.3
 - Tek bölüm bu makinede tüketicide 159.188 olay/s taşıyor (üreticide 333.148; `kafka-*-perf-test`, 600.000 kayıt,
   179 B).
 - Gereken bölüm = 600 ÷ 159.188 → **1** (kapasitenin %0,4'ü). Yük 100 katına çıksa da tek bölüm yeterdi.
-- Yine de **4 bölüm**: Spark her bölümü ayrı bir görevle okuyor (paralellik). Anahtar `ip` ile 2–8 bölüm arasında en
-  dengeli dağılım 4 bölümde (aşağıda). Bölüm sayısı sonradan artırılabilir, ama anahtar → bölüm eşlemesi değişir:
-  aynı IP'nin eski ve yeni olayları farklı bölümlere düşer, IP başına sıra o anda bozulur. [Yorum]
+- Yine de **4 bölüm**: Spark her bölümü ayrı bir görevle okuyor (paralellik). Anahtar `ip` ile 2 ve 4 bölüm
+  neredeyse eşit dengede (1,54 ve 1,55, aşağıda); 4, aynı dengede iki kat paralellik veriyor. Bölüm sayısı sonradan
+  artırılabilir, ama anahtar → bölüm eşlemesi değişir: aynı IP'nin eski ve yeni olayları farklı bölümlere düşer,
+  IP başına sıra o anda bozulur. [Yorum]
 
 **Anahtar:**
 - Kitteki üretici anahtarı `ip` yazıyor. Bölümleyici librdkafka'nın varsayılanı (`consistent_random`): CRC32(anahtar)
@@ -28,7 +29,9 @@ Makine: Windows 11, Docker Desktop (WSL2), Kafka 4.0.0 tek düğüm, Spark 3.5.3
 | Anahtar `ip\|yol` (karşılaştırma) | 1,00 | 1,01 | 1,11 | 1,11 | 1,11 | 1,15 | 1,30 |
 
 - Çarpıklığın kaynağı tek bir IP: isteklerin %27,83'ü. Tek anahtar tek bölüme gider; bölüm sayısı arttıkça oran
-  kötüleşiyor (12 bölümde 3,85).
+  düzenli değişmiyor (6 bölümde 3,15, 8'de 2,78, 12'de 3,85): sonuç, sıcak IP ile öteki büyük IP'lerin hangi
+  bölümlerde çakıştığına bağlı. Alt sınır yine de bölüm sayısıyla yükseliyor: sıcak IP'nin bölümü en az
+  0,2783 × bölüm sayısı kat dolu (4'te 1,11, 8'de 2,23, 12'de 3,34; hesap).
 - Gerçek konuda (deney wm05, 4 bölüm) ölçülen: bölüm payları %9,3 · %38,6 · %13,4 · %38,7 → en dolu ÷ ortalama
   **1,55** — hesapla tutuyor (wm30, yb ve patlama deneylerinde de 1,55).
 - **Karar: `ip` kalıyor**, üretici değiştirilmedi.

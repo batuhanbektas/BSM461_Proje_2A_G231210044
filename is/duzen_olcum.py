@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Adım 6 · Z4: küçük dosya birleştirmenin etkisi (önce/sonra), kodek sabit (zstd).
-ÖNCE : s3a://islenmis/olcum/kodek=zstd/  (bicim_olcum.py yazdı · 8 görev × 14 gün)
+ÖNCE : s3a://islenmis/olcum/kodek=zstd/  (bicim_olcum.py yazdı · görev başına dosya · partitionBy(tarih))
 SONRA: s3a://islenmis/log/               (yeni toplu_is.py · repartition("tarih") · zstd)
 Aynı sorgu, 5 tekrar, iki düzen sırayla dönüşümlü okunur (sıra etkisi azalsın diye).
   docker compose exec spark spark-submit is/duzen_olcum.py
@@ -9,7 +9,7 @@ import os, time, statistics, csv
 from pyspark.sql import SparkSession, functions as F
 
 TEKRAR = 5
-DUZEN = {"once_112": "s3a://islenmis/olcum/kodek=zstd/", "sonra_gunluk": "s3a://islenmis/log/"}
+DUZEN = {"once": "s3a://islenmis/olcum/kodek=zstd/", "sonra_gunluk": "s3a://islenmis/log/"}
 spark = SparkSession.builder.appName("adim6-duzen-olcum").getOrCreate()
 spark.sparkContext.setLogLevel("ERROR")
 jvm, hconf = spark._jvm, spark._jsc.hadoopConfiguration()

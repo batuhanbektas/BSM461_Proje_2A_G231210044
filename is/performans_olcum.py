@@ -5,13 +5,15 @@
 Çalıştırma:
   docker compose exec spark spark-submit is/performans_olcum.py
 
-ÖNCE : sort-merge join (autoBroadcastJoinThreshold=-1 → Spark broadcast'i seçemez; iki taraf da ip'ye göre shuffle)
+ÖNCE : sort-merge join (autoBroadcastJoinThreshold=-1 → Spark broadcast'i seçemez; iki taraf da ip_takma'ya göre shuffle)
 SONRA: broadcast join (toplu_is.py'deki hâli; F.broadcast(ip_bilgisi))
 Sorgu toplu_is.py soru 4'ün birebir aynısı, collect() dahil. 1 ısınma + 5 tekrar, ikisi dönüşümlü; ortalama ve medyan.
+Ek: boyut tablosunun takma adının (KVKK, Python UDF) maliyeti — UDF'li ve UDF'siz okuma.
 Sonuç: ekrana, kanit/adim8_performans.csv ve kanit/explain-1-sortmerge.txt (ÖNCE planı) dosyalarına.
 """
 import os, statistics, time, csv
 from pyspark.sql import SparkSession, functions as F
+from kvkk import takma_ad
 
 TEKRAR = 5
 spark = SparkSession.builder.appName("adim8-performans-olcum").getOrCreate()
@@ -22,17 +24,18 @@ MAKINE = (f"Spark {spark.version} local · {os.cpu_count()} çekirdek · driver 
 VERI = "3 M olay · 14 gün (--bitis 2026-12-04) · grup G231210044"
 
 tablo = spark.read.format("delta").load("s3a://tablolar/log")
-ipb = spark.read.option("header", True).csv("s3a://ham/boyut/log/ip_bilgisi.csv")
+ipb = (spark.read.option("header", True).csv("s3a://ham/boyut/log/ip_bilgisi.csv")       # toplu_is.py ile aynı:
+           .select(takma_ad("ip").alias("ip_takma"), "ulke", "kurum_turu"))              # takma ad üzerinden join
 BOT = F.col("ajan").rlike("^(Googlebot|curl)")
 
 
 def soru4(broadcast):
     sag = F.broadcast(ipb) if broadcast else ipb
-    return (tablo.filter(F.col("ip").isNotNull() & F.col("ajan").isNotNull())
-                 .join(sag, "ip")
+    return (tablo.filter(F.col("ip_takma").isNotNull() & F.col("ajan").isNotNull())
+                 .join(sag, "ip_takma")
                  .groupBy("ulke", "kurum_turu")
                  .agg(F.count("*").alias("istek"), F.sum(BOT.cast("int")).alias("bot_istek"),
-                      F.countDistinct("ip").alias("ip_sayisi"))
+                      F.countDistinct("ip_takma").alias("ip_sayisi"))
                  .orderBy(F.desc("istek")))
 
 
@@ -82,6 +85,20 @@ for ad in DURUM:
 hiz = statistics.mean(sure["once_sortmerge"]) / statistics.mean(sure["sonra_broadcast"])
 satirlar.append(["perf_soru4_hizlanma", round(hiz, 2), "kat", f"ÖNCE ortalama ÷ SONRA ortalama · iki yöntemin sonucu birebir aynı (assert) · {VERI} · {MAKINE}"])
 print(f"  {'perf_soru4_hizlanma':<44} {hiz:>8.2f} kat")
+
+# KVKK'nın bedeli: boyut tablosunun takma adı Python UDF'siyle (is/kvkk.py) — 2.000 satır, UDF'li ve UDF'siz okuma
+ham_ipb = spark.read.option("header", True).csv("s3a://ham/boyut/log/ip_bilgisi.csv")
+for ad, df in [("udfsiz", ham_ipb.select("ip", "ulke", "kurum_turu")), ("takma_ad", ipb)]:
+    s = []
+    for i in range(TEKRAR + 1):                                       # ilki ısınma
+        t0 = time.time()
+        df.collect()
+        s.append(time.time() - t0)
+    s = s[1:]
+    satirlar.append([f"perf_ip_bilgisi_{ad}_medyan", round(statistics.median(s), 2), "s",
+                     f"ip_bilgisi.csv (2.000 satır) collect() · {'takma_ad(ip) Python UDF' if ad == 'takma_ad' else 'UDF yok'} · "
+                     f"1 ısınma + {TEKRAR} tekrar: " + ", ".join(f"{x:.2f}" for x in s) + f" · {MAKINE}"])
+    print(f"  {'perf_ip_bilgisi_' + ad + '_medyan':<44} {statistics.median(s):>8.2f} s")
 
 with open("/kit/kanit/adim8_performans.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)

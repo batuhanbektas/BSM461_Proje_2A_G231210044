@@ -75,8 +75,8 @@ match ajan 'windows'                                            499,637 (doğru 
   {"olay_zamani": 1796275849293, "ulke": "TR", "yol": "/urun/104", "durum": 500, "sure_ms": 2389, "ajan": "Googlebot/2.1"}
   {"olay_zamani": 1796268630247, "ulke": "TR", "yol": "/urun/408", "durum": 503, "sure_ms": 2230, "ajan": "Googlebot/2.1"}
   {"olay_zamani": 1796274680385, "ulke": "TR", "yol": "/urun/409", "durum": 503, "sure_ms": 2092, "ajan": "curl/8.4"}
-  {"olay_zamani": 1796295054177, "ulke": "TR", "yol": "/urun/431", "durum": 500, "sure_ms": 2027, "ajan": "curl/8.4"}
   {"olay_zamani": 1796263826207, "ulke": "US", "yol": "/urun/481", "durum": 500, "sure_ms": 2027, "ajan": "curl/8.4"}
+  {"olay_zamani": 1796295054177, "ulke": "TR", "yol": "/urun/431", "durum": 500, "sure_ms": 2027, "ajan": "curl/8.4"}
 
 ## a2 — A2 arama: en çok istek atan IP'nin (takma adla) son 20 isteği
 {
@@ -85,7 +85,7 @@ match ajan 'windows'                                            499,637 (doğru 
    "filter": [
     {
      "term": {
-      "ip_takma": "c05c6997d9a4112c157893e5ddab24424a8b698b2b493b343a77fa2bd8547c0a"
+      "ip_takma": "883c8ad9b3032e17c4d72cedb5807555d5e9ec7b33997cd84f932dc4e54a635f"
      }
     }
    ]
@@ -108,7 +108,7 @@ match ajan 'windows'                                            499,637 (doğru 
   "kurum_turu"
  ]
 }
-→ 833,345 eşleşme (ip_takma c05c6997d9a4…); ilk 5:
+→ 833,345 eşleşme (ip_takma 883c8ad9b303…); ilk 5:
   {"olay_zamani": 1796342399205, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/urun/122", "durum": 500, "ajan": "Googlebot/2.1"}
   {"olay_zamani": 1796342394605, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/yardim", "durum": 200, "ajan": "Mozilla/5.0 (Android 14)"}
   {"olay_zamani": 1796342388052, "ulke": "TR", "kurum_turu": "veri-merkezi", "yontem": "GET", "yol": "/urun/378", "durum": 200, "ajan": "curl/8.4"}

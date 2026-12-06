@@ -89,6 +89,7 @@ services:
     environment:
       PATH: "/kit/bin:/opt/spark/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"   # /kit/bin: sessiz spark-submit
       JAVA_TOOL_OPTIONS: "-XX:+IgnoreUnrecognizedVMOptions -XX:UseSVE=0"   # Apple M4 Mac çökmesine karşı (README)
+      IP_TUZ: ${IP_TUZ:-}    # KVKK: IP takma adının tuzu, .env dosyasından (git'e girmez; örnek .env.ornek · is/kvkk.py)
     volumes:
       - .:/kit
       - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro

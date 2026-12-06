@@ -35,6 +35,19 @@ Yönerge gereği `docker-compose.yml`'de kite göre yapılan her değişiklik bu
   `docker compose exec araclar python araclar/uretici.py --grup G231210044 --sablon log --toplu 3000000 --gun 14 --bitis 2026-12-04`
 - **Akış kipi etkilenmez** (canlı olaylar her zaman şimdiki zamanla üretilir).
 
+## 3. docker-compose.yml: Spark'a `IP_TUZ` ortam değişkeni (2026-12-06)
+
+- **Ne değişti:** `spark` servisinin `environment` bölümüne `IP_TUZ: ${IP_TUZ:-}` satırı. Docker Compose değeri proje
+  kökündeki `.env` dosyasından okuyor. `.env` git'e girmiyor (`.gitignore`); depoda yalnızca örneği var (`.env.ornek`).
+- **Neden:** KVKK kararı (rapor/adim3-4.md): toplu iş IP'yi işlenmiş katmana yazmadan önce HMAC-SHA256 ile takma ada
+  çeviriyor (`is/kvkk.py`). Tuz depoda olursa takma ad 2.000 IP denenerek geri çevrilebilir. Tuz yoksa iş başlamadan
+  duruyor; herkesin bildiği bir yedek değere düşmüyor.
+- **Kuruluma etkisi (README'ye girecek):** ilk `docker compose up -d`'den önce
+  `cp .env.ornek .env` ve `IP_TUZ`'a uzun, rastgele bir değer. `.env`'yi sonradan değiştirince
+  `docker compose up -d spark` (kapsayıcı yeniden oluşur) ve `toplu_is.py`'den başlayarak yeniden çalıştırma gerekir:
+  takma adlar tuza bağlı. Başka bir tuzla bütün sayımlar aynı çıkar; yalnızca takma adların kendisi ve onlara bağlı
+  hash dağılımları (Adım 7 bölüm oranları, Adım 9 shard payları) değişir.
+
 ## Önkoşul notu (Windows)
 
 - WSL güncel olmalı. Docker Desktop "WSL is unresponsive" hatası verirse yönetici

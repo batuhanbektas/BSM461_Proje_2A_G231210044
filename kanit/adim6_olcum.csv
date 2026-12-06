@@ -1,27 +1,27 @@
 ad,deger,birim,nasil_olculdu
-json_toplam_boyut,514.6,MB,s3a://ham/log/ · 14 .jsonl dosyası · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-json_dosya_sayisi,14,adet,s3a://ham/log/ · günde 1 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_snappy_toplam_boyut,52.5,MB,s3a://islenmis/log/ · toplu_is.py çıktısı · partitionBy(tarih) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_dosya_sayisi,112,adet,s3a://islenmis/log/ · partitionBy(tarih) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_ortalama_dosya_boyutu,0.47,MB,toplam ÷ dosya sayısı · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-json_parquet_boyut_orani,9.8,kat,JSON boyutu ÷ Parquet (snappy) boyutu · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-json_sema_cikarim_suresi,4.57,s,spark.read.json(HAM) şemasız · tek ölçüm · bu süre elle şema verince hiç harcanmaz · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-sorgu_suresi_json_medyan,2.31,s,"elle şema · 3 tekrar: 3.78, 2.31, 2.22 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
-sorgu_suresi_parquet_medyan,0.83,s,"snappy · 3 tekrar: 1.56, 0.83, 0.78 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
-sorgu_hizlanma_json_parquet,2.78,kat,JSON medyan ÷ Parquet medyan · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_snappy_boyut,51.5,MB,s3a://islenmis/olcum/kodek=snappy/ · 90 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_snappy_yazma_suresi,9.1,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_snappy_sorgu_medyan,0.67,s,"3 tekrar: 0.59, 0.67, 0.70 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
-parquet_zstd_boyut,42.6,MB,s3a://islenmis/olcum/kodek=zstd/ · 90 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_zstd_yazma_suresi,7.76,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_zstd_sorgu_medyan,0.82,s,"3 tekrar: 0.72, 0.84, 0.82 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
-parquet_gzip_boyut,42.3,MB,s3a://islenmis/olcum/kodek=gzip/ · 90 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_gzip_yazma_suresi,7.83,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-parquet_gzip_sorgu_medyan,0.54,s,"3 tekrar: 0.54, 0.51, 0.54 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8"
-ham_satir_sayisi,3000000,adet,spark.read.text(s3a://ham/log/) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-kirli_eksik_alan,3005,adet,anahtarı hiç olmayan alan sayısı (8 alan üzerinden) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-kirli_bos_deger,2978,adet,değeri null olan alan sayısı · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-kirli_satir_sayisi,5983,adet,en az bir alanı eksik ya da null olan satır · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-kirli_satir_orani,0.199,%,kirli satır ÷ toplam · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-tekrar_fazla_kopya,5961,adet,toplam − birebir farklı satır (distinct) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
-tekrar_orani_toplu,0.199,%,fazla kopya ÷ toplam · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 16 çekirdek · driver 1g · shuffle.partitions 8
+json_toplam_boyut,514.6,MiB,s3a://ham/log/ · 14 .jsonl dosyası · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+json_dosya_sayisi,14,adet,s3a://ham/log/ · günde 1 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_toplam_boyut,60.6,MiB,"s3a://islenmis/olcum/kit_snappy/ · kitin toplu iş düzeni (snappy, görev başına dosya) · partitionBy(tarih) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8"
+parquet_dosya_sayisi,112,adet,s3a://islenmis/olcum/kit_snappy/ · partitionBy(tarih) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_ortalama_dosya_boyutu,0.54,MiB,toplam ÷ dosya sayısı · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+json_parquet_boyut_orani,8.5,kat,JSON boyutu ÷ Parquet (snappy) boyutu · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+json_sema_cikarim_suresi,3.48,s,spark.read.json(HAM) şemasız · tek ölçüm · bu süre elle şema verince hiç harcanmaz · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+sorgu_suresi_json_medyan,3.25,s,"elle şema · 3 tekrar: 4.15, 3.10, 3.25 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8"
+sorgu_suresi_parquet_medyan,1.02,s,"snappy · 3 tekrar: 1.73, 1.02, 0.86 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8"
+sorgu_hizlanma_json_parquet,3.18,kat,JSON medyan ÷ Parquet medyan · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_boyut,59.2,MiB,s3a://islenmis/olcum/kodek=snappy/ · 98 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_yazma_suresi,10.08,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_snappy_sorgu_medyan,0.81,s,"3 tekrar: 0.81, 0.78, 1.09 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8"
+parquet_zstd_boyut,46.4,MiB,s3a://islenmis/olcum/kodek=zstd/ · 98 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_zstd_yazma_suresi,7.4,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_zstd_sorgu_medyan,0.56,s,"3 tekrar: 0.60, 0.56, 0.52 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8"
+parquet_gzip_boyut,46.7,MiB,s3a://islenmis/olcum/kodek=gzip/ · 98 dosya · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_gzip_yazma_suresi,6.51,s,tek ölçüm · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+parquet_gzip_sorgu_medyan,0.71,s,"3 tekrar: 0.78, 0.61, 0.71 · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8"
+ham_satir_sayisi,3000000,adet,spark.read.text(s3a://ham/log/) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+kirli_eksik_alan,3005,adet,anahtarı hiç olmayan alan sayısı (8 alan üzerinden) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+kirli_bos_deger,2978,adet,değeri null olan alan sayısı · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+kirli_satir_sayisi,5983,adet,en az bir alanı eksik ya da null olan satır · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+kirli_satir_orani,0.199,%,kirli satır ÷ toplam · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+tekrar_fazla_kopya,5961,adet,toplam − birebir farklı satır (distinct) · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8
+tekrar_orani_toplu,0.199,%,fazla kopya ÷ toplam · 3.000.000 olay · 14 gün · grup G231210044 · Spark 3.5.3 local · 20 çekirdek · driver 1g · shuffle.partitions 8

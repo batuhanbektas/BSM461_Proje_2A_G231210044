@@ -4,7 +4,8 @@ Bütün sayılar `kanit/olcumler.csv` (ham çıktı: `kanit/adim7_bolum.csv`, pl
 Veri: 3.000.000 olay, 14 gün (2026-11-20 … 12-03), `--bitis 2026-12-04` ile üretildi — Adım 6'nın verisiyle birebir
 aynı (`kanit/veri_parmak_izi.txt`, KITTEN_DEGISIKLIKLER.md §2). Temizlenmiş Delta tablosu: 2.994.039 satır.
 Makine: Windows 11, Docker Desktop (WSL2), Spark 3.5.3 local, 20 çekirdek, driver 1 GB, `shuffle.partitions` 8.
-Ölçüm betiği: `is/bolum_olcum.py` (2026-12-05).
+Ölçüm betiği: `is/bolum_olcum.py` (2026-12-05; KVKK düzeltmesinden sonra 2026-12-06'da yeniden: tabloda IP yerine
+takma ad `ip_takma` var, join de takma ad üzerinden — rapor/adim3-4.md KVKK notu).
 
 ## Aday anahtarlar ve sıcak nokta
 Yöntem: `repartition(8, anahtar)` → Spark'ın kendi hash bölümleyicisi; `spark_partition_id()` başına satır sayıldı.
@@ -12,42 +13,46 @@ Ortalama bölüm = 2.994.039 ÷ 8 = 374.255 satır.
 
 | Anahtar | Farklı değer | En büyük anahtarın payı | 8 bölümde en dolu ÷ ortalama |
 |---|---|---|---|
-| ip | 2.001 ¹ | %27,83 (`10.68.174.40`) | **3,13** |
+| ip (`ip_takma`) | 2.001 ¹ | %27,83 (sıcak IP) | **2,63** |
 | yol | 1.012 ¹ | %5,15 | 1,66 |
 | tarih | 14 | %7,14 | 2,29 ² |
 | saat (UTC) | 24 | %7,96 | 2,11 ² |
-| ip + yol | 243.108 | %1,44 | **1,29** |
-| ip + tuz (8) | 16.000 | %3,49 | 1,63 |
+| ip + yol | 243.108 | %1,44 | 1,47 |
+| ip + tuz (8) | 16.000 | %3,49 | **1,33** |
 
 ¹ Boş değer de bir anahtar: 809 satırda `ip`, 845 satırda `yol` boş (kirli kayıt, Z10). Gerçek IP sayısı 2.000.
 ² Veri dengeli (her gün 1/14 = %7,14) ama 14 ya da 24 değer 8 bölüme hash'lenince çakışıyor: tarih'te bir bölüme 4 gün
   düşüyor, bir bölüm hiç satır almıyor. Az değerli anahtarın sorunu çarpıklık değil, hash çakışması.
 
-- **ip'de sıcak nokta var:** en dolu bölüm 1.172.614 satır (toplamın %39,2'si). Tek bir IP %27,83 olduğu için en iyi
-  ihtimalle bile oran 0,2783 × 8 = 2,23 olurdu (hesap); diğer büyük IP'lerin aynı bölüme düşmesiyle 3,13 ölçüldü.
+- **ip'de sıcak nokta var:** en dolu bölüm 985.790 satır (toplamın %32,9'u). Tek bir IP %27,83 olduğu için en iyi
+  ihtimalle bile oran 0,2783 × 8 = 2,23 olurdu (hesap); diğer büyük IP'lerin aynı bölüme düşmesiyle 2,63 ölçüldü.
+  Hangi IP'lerin aynı bölüme düştüğü anahtarın değerine bağlı: ham IP'yle yapılan ilk ölçümde 3,13 çıkmıştı, takma ad
+  başka çakışmalar üretti. Alt sınır (2,23) ikisinde de aynı — sıcak noktanın kaynağı tek IP, hash değil.
   Kafka'da da aynı: anahtar = ip, 3 bölüm → en dolu ÷ ortalama 1,77 (Adım 3, `kafka_en_dolu_bolum_ortalama_orani`).
-- **Bileşik anahtar (ip + yol) en dengeli:** 1,29. Bedeli: aynı IP'nin olayları farklı bölümlere dağılır →
+- **Bileşik anahtar (ip + yol):** 2,63 → 1,47. Bedeli: aynı IP'nin olayları farklı bölümlere dağılır →
   IP başına sıra ve IP başına tek görevde toplama kaybolur.
-- **Tuzlama (ip + tuz):** 3,13 → 1,63. Tuz `pmod(xxhash64(olay_zamani, yol, sure_ms), 8)` — rastgele değil, olaydan
+- **Tuzlama (ip + tuz):** 2,63 → 1,33, 8 bölümde en dengeli. İkisi yakın ve sıralamaları da hash'e bağlı (ilk ölçümde
+  ip + yol 1,29, ip + tuz 1,63 idi) → "hangisi daha dengeli" sorusunun kesin bir cevabı yok, ikisi de sıcak noktayı
+  büyük ölçüde dağıtıyor. Tuz `pmod(xxhash64(olay_zamani, yol, sure_ms), 8)` — rastgele değil, olaydan
   türetiliyor: iş yeniden çalışınca aynı olay aynı tuzu alır (idempotent, H3). `rand()` kullanılsaydı yeniden
   denemede olay başka bölüme düşebilirdi.
 
 ## Sıcak noktanın bir işe etkisi — önce / sonra
-İş: olaylar × `ip_bilgisi.csv` (join anahtarı `ip`) → (ulke, kurum_turu) başına istek — toplu soru 4'ün çekirdeği.
+İş: olaylar × `ip_bilgisi.csv` (join anahtarı `ip_takma`; boyut tablosu da aynı tuzla takma ada çevrildi) → (ulke, kurum_turu) başına istek — toplu soru 4'ün çekirdeği.
 1 ısınma + 3 ölçüm, üç yöntem dönüşümlü; AQE bölüm birleştirme ve AQE çarpıklık çözümü kapalı (karşılaştırma adil
 olsun diye). Görev dağılımı Spark UI REST'inden (`taskSummary`), join aşamasının görevleri.
 
 | Yöntem | Süre (medyan) | Join görevi: en çok ÷ medyan kayıt | En uzun görev |
 |---|---|---|---|
-| A. Sort-merge join, ip'ye göre shuffle | 0,92 s | **4,72** (1.172.869 ÷ 248.425) | 0,45 s (medyan 0,15 s) |
-| B. A + tuzlama (boyut tablosu 8 kez çoğaltıldı) | 1,26 s | **1,63** (611.525 ÷ 376.254) | 0,53 s (medyan 0,34 s) |
-| C. Broadcast join | **0,50 s** | olay tarafı shuffle edilmiyor ³ | — |
+| A. Sort-merge join, ip'ye göre shuffle | 1,08 s | **3,06** (986.050 ÷ 322.394) | 0,62 s (medyan 0,31 s) |
+| B. A + tuzlama (boyut tablosu 8 kez çoğaltıldı) | 1,42 s | **1,23** (499.297 ÷ 406.851) | 0,54 s (medyan 0,50 s) |
+| C. Broadcast join | **0,61 s** | olay tarafı shuffle edilmiyor ³ | — |
 
 ³ C'de en çok shuffle okuyan aşama yalnızca son toplama (görev başına en fazla 84 kayıt).
 
-- **Tuzlama görev dengesini düzeltti (4,72 → 1,63) ama işi yavaşlattı (0,92 → 1,26 s).** Bu veri boyutunda en uzun
-  görev 0,45 s; tuzlamanın ek maliyeti (boyut tablosunun 8 katı, ek hash sütunu, daha büyük shuffle) kazancı geçiyor.
-- **Karar (Adım 8'de uygulanacak): boyut tablosuyla join broadcast.** A'ya göre 1,8 kat hızlı (0,92 ÷ 0,50) ve sıcak
+- **Tuzlama görev dengesini düzeltti (3,06 → 1,23) ama işi yavaşlattı (1,08 → 1,42 s).** Bu veri boyutunda en uzun
+  görev 0,62 s; tuzlamanın ek maliyeti (boyut tablosunun 8 katı, ek hash sütunu, daha büyük shuffle) kazancı geçiyor.
+- **Karar (Adım 8'de uygulanacak): boyut tablosuyla join broadcast.** A'ya göre 1,8 kat hızlı (1,08 ÷ 0,61) ve sıcak
   noktayı tamamen ortadan kaldırıyor: büyük tablo hiç shuffle edilmiyor, her görev kendi payını yerinde join'liyor.
   `ip_bilgisi.csv` 2.000 satır; Spark'ın `autoBroadcastJoinThreshold` varsayılanının (10 MB) çok altında, yani Spark
   bunu kendiliğinden de seçiyor — A'yı görmek için broadcast'i bilerek kapattık. Planlar: `kanit/explain-adim7-join.txt`
@@ -57,7 +62,7 @@ olsun diye). Görev dağılımı Spark UI REST'inden (`taskSummary`), join aşam
   [Çıkarım — planın okunması; ayrıca ölçülmedi]
 - Tuzlama ne zaman gerekir: iki taraf da büyükse (broadcast mümkün değilse) ya da IP başına birleştirilemeyen bir
   hesap varsa (ör. IP başına oturum/pencere). Gerçek ölçekte (günde ~26 M olay, Z1) en dolu görevin payı aynı kalır
-  (%39), süresi ölçekle büyür. [HİPOTEZ — bu ölçekte denenmedi]
+  (%33), süresi ölçekle büyür. [HİPOTEZ — bu ölçekte denenmedi]
 - Ölçülmeyen alternatif: AQE'nin çarpık join çözümü (`spark.sql.adaptive.skewJoin.enabled`, varsayılan açık). Bu veride
   bölüm boyutu eşiğin (256 MB) altında kaldığı için devreye girmesi beklenmez. [ölçülmedi]
 
@@ -65,8 +70,8 @@ olsun diye). Görev dağılımı Spark UI REST'inden (`taskSummary`), join aşam
 | Nerede | Anahtar | Denge (ölçüm) | Neden |
 |---|---|---|---|
 | S3 dizini (Z4) | `tarih=` | her gün %7,14 | gün budaması (Adım 6) |
-| Spark join | — (broadcast) | shuffle yok | 0,50 s vs 0,92 s |
-| Kafka konusu (Z8) | **ip** (kitteki üretici), 4 bölüm | 1,55 (hesap) · 1,56 (ölçülen) | Adım 11'de karara bağlandı: üreticinin bölümleyicisi murmur2 değil, librdkafka'nın CRC32'si. ip + yol 4 bölümde 1,11 olurdu ama saniyede 600 olayda en dolu bölüm bile tek bölüm kapasitesinin çok altında → çarpıklık darboğaz değil, üretici değiştirilmedi (rapor/adim11-akis.md) |
+| Spark join | — (broadcast) | shuffle yok | 0,61 s vs 1,08 s |
+| Kafka konusu (Z8) | **ip** (kitteki üretici), 4 bölüm | 1,55 (hesap) · 1,55 (ölçülen, Adım 11) | Adım 11'de karara bağlandı: üreticinin bölümleyicisi murmur2 değil, librdkafka'nın CRC32'si. ip + yol 4 bölümde 1,11 olurdu ama saniyede 600 olayda en dolu bölüm bile tek bölüm kapasitesinin çok altında → çarpıklık darboğaz değil, üretici değiştirilmedi (rapor/adim11-akis.md) |
 
 ## Tekrar eden olaylar (idempotentlik)
 Üretici olayların %0,199'unu iki kez yazıyor: 3.000.000 ham satır → `dropDuplicates()` sonrası 2.994.039 (5.961 fazla).
@@ -75,7 +80,7 @@ olsun diye). Görev dağılımı Spark UI REST'inden (`taskSummary`), join aşam
 |---|---|
 | Toplu soru 3, saat başına istek (24 saatin en büyük farkı) | 500 istek |
 | Toplu soru 3, saat başına 5xx oranı (en büyük fark) | 0,0145 yüzde puanı |
-| En çok istek atan IP (`10.68.174.40`) | 1.728 fazla sayım (835.073 vs 833.345, %0,21) |
+| En çok istek atan IP (sıcak IP, ham katmandan) | 1.728 fazla sayım (835.073 vs 833.345, %0,21) |
 
 - **Sonuç bozuluyor ama az:** sayımlar %0,2 şişiyor, oranlar neredeyse değişmiyor. Toplu hatta tekilleştirme
   yapıyoruz (kit iskeletinde var); akışta ayrıca gerekecek (Adım 11: watermark + `dropDuplicates`).

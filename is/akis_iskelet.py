@@ -71,8 +71,8 @@ spark.streams.addListener(Gunluk(f"/tmp/akis_ilerleme_{a.ad}.jsonl"))
 # KARAR (Adım 11, Z8): startingOffsets "earliest". İlk çalıştırmada konuda iş başlamadan önce birikmiş olaylar da
 #   sayılsın (kayıp sınırı %1). Sonraki çalıştırmalarda bu ayar okunmaz: iş checkpoint'teki ofsetten devam eder.
 # KARAR (Adım 11, Z8): konu web-loglari 4 bölüm, anahtar ip (kitteki üretici). Tek bölüm saniyede ~159 bin olay
-#   taşıyor, tepe 600 olay/s → hız için 1 bölüm yeterdi. 4 bölüm: Spark 4 görevle okur; CRC32(ip) ile 2–8 bölüm
-#   arasında en dengeli dağılım (en dolu ÷ ortalama 1,55). kanit/olcumler.csv kafka_*
+#   taşıyor, tepe 600 olay/s → hız için 1 bölüm yeterdi. 4 bölüm: Spark 4 görevle okur; CRC32(ip) ile 2 ve 4
+#   bölüm neredeyse eşit dengede (en dolu ÷ ortalama 1,54 ve 1,55), 4 iki kat paralellik veriyor. kanit/olcumler.csv kafka_*
 ham = (spark.readStream.format("kafka")
        .option("kafka.bootstrap.servers", "kafka:29092")
        .option("subscribe", KONU)

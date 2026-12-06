@@ -11,14 +11,16 @@ Toplu sorular (rapor/adim3-4.md):
   Soru 4 — Bot trafiğinin oranı ülke ve kurum türüne göre (ajan = Googlebot/curl · ip_bilgisi.csv ile join)
   IP özeti  — servis deposu için IP başına özet (Adım 9, araclar/servis_yukle.py MongoDB'ye yükler)
 Çıktılar: s3a://islenmis/sonuc/{soru3,soru4}/ (Parquet) · analiz/sonuc/*.csv (grafikler için, küçük)
-          s3a://islenmis/sonuc/ip_ozet/ (Parquet, IP tuzlu hash'li — IP_TUZ ortam değişkeni)
+          s3a://islenmis/sonuc/ip_ozet/ (Parquet, servis deposu için IP özeti)
+          IP hiçbir çıktıda ham değil: ip_takma = HMAC-SHA256(IP_TUZ, ip) (is/kvkk.py · tuz .env'de)
           kanit/explain-1.txt (soru 4) · kanit/explain-2.txt (soru 3)
 Bağlantılı haftalar: H2 (biçim) · H4 (nesne deposu) · H6–H7 (Spark, explain, çarpıklık) · H9 (tablo biçimi)
 """
-import argparse, csv, hashlib, hmac, os, time
+import argparse, csv, os, time
 from functools import reduce
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, StringType, LongType, DoubleType
+from kvkk import takma_ad
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--sablon", required=True, choices=["log", "satis", "iot", "haber"])
@@ -27,8 +29,8 @@ a = ap.parse_args()
 
 spark = SparkSession.builder.appName(f"toplu-{a.sablon}").getOrCreate()
 spark.sparkContext.setLogLevel("WARN")
-# KARAR (Adım 6, Z2): Parquet kodeği zstd. snappy 51,5 MiB · zstd 42,6 MiB · gzip 42,3 MiB (3 M olay);
-#   okuma süreleri 0,54–0,82 s ile ayırt edilemedi → boyuttaki %17 kazanç belirleyici. kanit/olcumler.csv
+# KARAR (Adım 6, Z2): Parquet kodeği zstd. snappy 59,2 MiB · zstd 46,4 MiB · gzip 46,7 MiB (3 M olay, ip_takma ile);
+#   okuma süreleri 0,56–0,81 s ile ayırt edilemedi → boyuttaki %22 kazanç belirleyici. kanit/olcumler.csv
 spark.conf.set("spark.sql.parquet.compression.codec", "zstd")   # Parquet ve Delta yazımlarının ikisi de
 
 HAM = f"s3a://ham/{a.sablon}/"
@@ -58,7 +60,13 @@ print(f"ham satır: {ham.count():,}   ({time.time()-t0:.1f} s)")
 #   dışarıda bırakıyor (soru 3: durum · soru 4: ip, ajan). Kirli satırların kopyası karantina tablosuna yazılıyor
 #   (hangi alanın boş olduğuyla) → kaynağa geri bildirim için. Sayılar: kanit/olcumler.csv (kirli_*).
 temiz = ham.dropna(subset=["olay_zamani"]).dropDuplicates()
-# KARAR (Adım 6, Z4): günde 1 dosya. Önce 8 görev × 14 gün = 112 dosya, ortalama 0,47 MiB (küçük dosya).
+# KARAR (Adım 3-4 KVKK notu, Z10): işlenmiş katmana (Parquet, Delta, karantina) ham IP yazılmıyor. ip, yazmadan önce
+#   ip_takma = HMAC-SHA256(IP_TUZ, ip) ile takma ada çevriliyor; ham IP yalnızca ham katmanda (s3://ham/log/) ve
+#   Kafka'da. Birebir eşleme: tekrar atma, IP başına sayım ve sıcak IP aynı kalıyor. ip_bilgisi.csv de aynı tuzla
+#   takma ada çevrilip join takma ad üzerinden yapılıyor (soru 4) → Adım 7–8'in join kararı değişmiyor.
+temiz = temiz.select("olay_zamani", takma_ad("ip").alias("ip_takma"), "yontem", "yol", "durum", "bayt", "sure_ms",
+                     "ajan", "tarih")
+# KARAR (Adım 6, Z4): günde 1 dosya. Kitin düzeninde 8 görev × 14 gün = 112 dosya, ortalama 0,54 MiB (küçük dosya).
 #   repartition("tarih") her günü tek göreve toplar → tarih=… başına 1 dosya; gün budaması korunur.
 temiz = temiz.repartition("tarih")
 
@@ -75,14 +83,15 @@ print("Delta sürümleri:")
 spark.sql(f"DESCRIBE HISTORY delta.`{TABLO}`").select("version", "timestamp", "operation").show(truncate=False)
 tablo = spark.read.format("delta").load(TABLO)
 
-ALANLAR = ["ip", "yontem", "yol", "durum", "bayt", "sure_ms", "ajan"]
+ALANLAR = ["ip_takma", "yontem", "yol", "durum", "bayt", "sure_ms", "ajan"]
 kirli = (tablo.filter(reduce(lambda x, y: x | y, [F.col(c).isNull() for c in ALANLAR]))
               .withColumn("bos_alanlar", F.concat_ws(",", *[F.when(F.col(c).isNull(), F.lit(c)) for c in ALANLAR])))
 kirli.write.format("delta").mode("overwrite").save(KIRLI)          # Delta'dan okunuyor: JSON yeniden işlenmiyor
 print(f"karantina: {spark.read.format('delta').load(KIRLI).count():,} kirli satır → {KIRLI}")
 
 # ── 5. İki toplu soru ──────────────────────────────────────────────────────
-ipb = spark.read.option("header", True).csv(f"s3a://ham/boyut/{a.sablon}/ip_bilgisi.csv")
+ipb = (spark.read.option("header", True).csv(f"s3a://ham/boyut/{a.sablon}/ip_bilgisi.csv")
+            .select(takma_ad("ip").alias("ip_takma"), "ulke", "kurum_turu"))          # 2.000 satır
 TR = F.from_utc_timestamp("olay_zamani", "Europe/Istanbul")       # site Türkiye'de; olay_zamani UTC
 BOT = F.col("ajan").rlike("^(Googlebot|curl)")
 
@@ -96,46 +105,34 @@ soru3 = (tablo.withColumn("tr_tarih", F.to_date(TR)).withColumn("tr_saat", F.hou
               .orderBy("tr_tarih", "tr_saat"))
 
 # Soru 4: bot oranı ülke ve kurum türüne göre.
-# KARAR (Adım 7→8, Z5): boyut tablosu broadcast ediliyor (2.000 satır). Adım 7: broadcast 0,50 s · sort-merge 0,92 s;
+# KARAR (Adım 7→8, Z5): boyut tablosu broadcast ediliyor (2.000 satır). Adım 7: broadcast 0,61 s · sort-merge 1,08 s;
 #   olay tarafı ip'ye göre shuffle edilmediği için sıcak IP (%27,8) tek göreve yığılmıyor. Ölçüm: is/performans_olcum.py
-soru4 = (tablo.filter(F.col("ip").isNotNull() & F.col("ajan").isNotNull())
-              .join(F.broadcast(ipb), "ip")
+soru4 = (tablo.filter(F.col("ip_takma").isNotNull() & F.col("ajan").isNotNull())
+              .join(F.broadcast(ipb), "ip_takma")
               .groupBy("ulke", "kurum_turu")
               .agg(F.count("*").alias("istek"),
                    F.sum(BOT.cast("int")).alias("bot_istek"),
-                   F.countDistinct("ip").alias("ip_sayisi"))
+                   F.countDistinct("ip_takma").alias("ip_sayisi"))
               .orderBy(F.desc("istek")))
 
 # IP özeti (Adım 9, Z6): servis deposundaki ip_ozet koleksiyonunun kaynağı — IP başına toplamlar, ülke/kurum ve
 #   Türkiye takvim günü başına istek dizisi (en çok 15 gün → belgeye gömülebilecek kadar küçük).
-# KARAR (Adım 3-4 KVKK notu → Adım 9): işlenmiş katmana ham IP yazılmıyor; join'den SONRA HMAC-SHA256(IP_TUZ) ile
-#   takma ada çevriliyor. Tuz depoda değil, ortam değişkeninde: docker compose exec -e IP_TUZ=… spark spark-submit …
-TUZ = os.environ.get("IP_TUZ")
-if not TUZ:
-    TUZ = "gelistirme-tuzu"
-    print("UYARI: IP_TUZ verilmedi, geliştirme tuzu kullanılıyor — gerçek sistemde gizli bir tuz verin")
-
-
-@F.udf("string")
-def ip_takma(ip):
-    return hmac.new(TUZ.encode(), ip.encode(), hashlib.sha256).hexdigest()
-
-
-gunluk_ip = (tablo.filter(F.col("ip").isNotNull())
+#   Tablo zaten takma adlı (yukarıda); MongoDB'deki _id = ip_hash = ip_takma.
+gunluk_ip = (tablo.filter(F.col("ip_takma").isNotNull())
                   .withColumn("tr_tarih", F.to_date(TR))
-                  .groupBy("ip", "tr_tarih")
+                  .groupBy("ip_takma", "tr_tarih")
                   .agg(F.count("*").alias("istek"),
                        F.count("durum").alias("durumlu"),
                        F.sum((F.col("durum") >= 500).cast("int")).alias("hata_5xx"),
                        F.sum(BOT.cast("int")).alias("bot_istek"),
                        F.min("olay_zamani").alias("ilk"), F.max("olay_zamani").alias("son")))
-ip_ozet = (gunluk_ip.groupBy("ip")
+ip_ozet = (gunluk_ip.groupBy("ip_takma")
                     .agg(F.sum("istek").alias("istek"), F.sum("durumlu").alias("durumlu"),
                          F.sum("hata_5xx").alias("hata_5xx"), F.sum("bot_istek").alias("bot_istek"),
                          F.min("ilk").alias("ilk_gorulme"), F.max("son").alias("son_gorulme"),
                          F.sort_array(F.collect_list(F.struct("tr_tarih", "istek", "hata_5xx"))).alias("gunluk"))
-                    .join(F.broadcast(ipb), "ip", "left")                  # 2.000 IP'lik özet, birkaç saniye
-                    .withColumn("ip_hash", ip_takma("ip")).drop("ip"))
+                    .join(F.broadcast(ipb), "ip_takma", "left")            # 2.000 IP'lik özet, birkaç saniye
+                    .withColumnRenamed("ip_takma", "ip_hash"))
 
 
 def plan(df):
@@ -171,7 +168,7 @@ SON_GUN = tablo.agg(F.max("tarih")).first()[0]
 SON3 = F.col("tarih") >= F.date_sub(F.lit(SON_GUN), 2)
 # DÜZELTME: kitte payda tüm tabloydu (14 gün), pay ise son 3 günün sayımıydı → %5,9 yanlış çıkıyordu.
 toplam = tablo.filter(SON3).count()
-en_buyuk = tablo.filter(SON3).groupBy("ip").count().agg(F.max("count")).first()[0]
+en_buyuk = tablo.filter(SON3).groupBy("ip_takma").count().agg(F.max("count")).first()[0]
 print(f"son 3 gün ({SON_GUN} dahil): en büyük IP'nin payı %{100*en_buyuk/toplam:.1f} · ayrıntı: is/bolum_olcum.py (Adım 7)")
 
 if a.ui_bekle:

@@ -1,53 +1,57 @@
 # ==== A_sortmerge ====
 == Physical Plan ==
-AdaptiveSparkPlan (17)
-+- HashAggregate (16)
-   +- Exchange (15)
-      +- HashAggregate (14)
-         +- Project (13)
-            +- SortMergeJoin Inner (12)
+AdaptiveSparkPlan (19)
++- HashAggregate (18)
+   +- Exchange (17)
+      +- HashAggregate (16)
+         +- Project (15)
+            +- SortMergeJoin Inner (14)
                :- Sort (5)
                :  +- Exchange (4)
                :     +- Project (3)
                :        +- Filter (2)
                :           +- Scan parquet  (1)
-               +- Sort (11)
-                  +- Exchange (10)
-                     +- Filter (9)
+               +- Sort (13)
+                  +- Exchange (12)
+                     +- Filter (11)
                         +- InMemoryTableScan (6)
                               +- InMemoryRelation (7)
-                                    +- Scan csv  (8)
+                                    +- * Project (10)
+                                       +- BatchEvalPython (9)
+                                          +- Scan csv  (8)
 
 
 (1) Scan parquet 
-Output [2]: [ip#3338, tarih#3345]
+Output [2]: [ip_takma#3345, tarih#3352]
 Batched: true
 Location: PreparedDeltaFileIndex [s3a://tablolar/log]
-PushedFilters: [IsNotNull(ip)]
-ReadSchema: struct<ip:string>
+PushedFilters: [IsNotNull(ip_takma)]
+ReadSchema: struct<ip_takma:string>
 
 (2) Filter
-Input [2]: [ip#3338, tarih#3345]
-Condition : isnotnull(ip#3338)
+Input [2]: [ip_takma#3345, tarih#3352]
+Condition : isnotnull(ip_takma#3345)
 
 (3) Project
-Output [1]: [ip#3338]
-Input [2]: [ip#3338, tarih#3345]
+Output [1]: [ip_takma#3345]
+Input [2]: [ip_takma#3345, tarih#3352]
 
 (4) Exchange
-Input [1]: [ip#3338]
-Arguments: hashpartitioning(ip#3338, 8), ENSURE_REQUIREMENTS, [plan_id=2493]
+Input [1]: [ip_takma#3345]
+Arguments: hashpartitioning(ip_takma#3345, 8), ENSURE_REQUIREMENTS, [plan_id=2494]
 
 (5) Sort
-Input [1]: [ip#3338]
-Arguments: [ip#3338 ASC NULLS FIRST], false, 0
+Input [1]: [ip_takma#3345]
+Arguments: [ip_takma#3345 ASC NULLS FIRST], false, 0
 
 (6) InMemoryTableScan
-Output [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Arguments: [ip#3230, ulke#3231, kurum_turu#3232], [isnotnull(ip#3230)]
+Output [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Arguments: [ip_takma#3237, ulke#3231, kurum_turu#3232], [isnotnull(ip_takma#3237)]
 
 (7) InMemoryRelation
-Arguments: [ip#3230, ulke#3231, kurum_turu#3232], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@54f9460c,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [ip#3230,ulke#3231,kurum_turu#3232] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/log/ip_bilgisi.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
+Arguments: [ip_takma#3237, ulke#3231, kurum_turu#3232], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@4ed2e868,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [pythonUDF0#3242 AS ip_takma#3237, ulke#3231, kurum_turu#3232]
++- BatchEvalPython [hmac_sha256(ip#3230)#3236], [pythonUDF0#3242]
+   +- FileScan csv [ip#3230,ulke#3231,kurum_turu#3232] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/log/ip_bilgisi.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
 ,None)
 
 (8) Scan csv 
@@ -56,104 +60,116 @@ Batched: false
 Location: InMemoryFileIndex [s3a://ham/boyut/log/ip_bilgisi.csv]
 ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
 
-(9) Filter
+(9) BatchEvalPython
 Input [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Condition : isnotnull(ip#3230)
+Arguments: [hmac_sha256(ip#3230)#3236], [pythonUDF0#3242]
 
-(10) Exchange
-Input [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Arguments: hashpartitioning(ip#3230, 8), ENSURE_REQUIREMENTS, [plan_id=2494]
+(10) Project [codegen id : 1]
+Output [3]: [pythonUDF0#3242 AS ip_takma#3237, ulke#3231, kurum_turu#3232]
+Input [4]: [ip#3230, ulke#3231, kurum_turu#3232, pythonUDF0#3242]
 
-(11) Sort
-Input [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Arguments: [ip#3230 ASC NULLS FIRST], false, 0
+(11) Filter
+Input [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Condition : isnotnull(ip_takma#3237)
 
-(12) SortMergeJoin
-Left keys [1]: [ip#3338]
-Right keys [1]: [ip#3230]
+(12) Exchange
+Input [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Arguments: hashpartitioning(ip_takma#3237, 8), ENSURE_REQUIREMENTS, [plan_id=2495]
+
+(13) Sort
+Input [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Arguments: [ip_takma#3237 ASC NULLS FIRST], false, 0
+
+(14) SortMergeJoin
+Left keys [1]: [ip_takma#3345]
+Right keys [1]: [ip_takma#3237]
 Join type: Inner
 Join condition: None
 
-(13) Project
+(15) Project
 Output [2]: [ulke#3231, kurum_turu#3232]
-Input [4]: [ip#3338, ip#3230, ulke#3231, kurum_turu#3232]
+Input [4]: [ip_takma#3345, ip_takma#3237, ulke#3231, kurum_turu#3232]
 
-(14) HashAggregate
+(16) HashAggregate
 Input [2]: [ulke#3231, kurum_turu#3232]
 Keys [2]: [ulke#3231, kurum_turu#3232]
 Functions [1]: [partial_count(1)]
-Aggregate Attributes [1]: [count#3514L]
-Results [3]: [ulke#3231, kurum_turu#3232, count#3515L]
+Aggregate Attributes [1]: [count#3520L]
+Results [3]: [ulke#3231, kurum_turu#3232, count#3521L]
 
-(15) Exchange
-Input [3]: [ulke#3231, kurum_turu#3232, count#3515L]
-Arguments: hashpartitioning(ulke#3231, kurum_turu#3232, 8), ENSURE_REQUIREMENTS, [plan_id=2501]
+(17) Exchange
+Input [3]: [ulke#3231, kurum_turu#3232, count#3521L]
+Arguments: hashpartitioning(ulke#3231, kurum_turu#3232, 8), ENSURE_REQUIREMENTS, [plan_id=2502]
 
-(16) HashAggregate
-Input [3]: [ulke#3231, kurum_turu#3232, count#3515L]
+(18) HashAggregate
+Input [3]: [ulke#3231, kurum_turu#3232, count#3521L]
 Keys [2]: [ulke#3231, kurum_turu#3232]
 Functions [1]: [count(1)]
-Aggregate Attributes [1]: [count(1)#3387L]
-Results [3]: [ulke#3231, kurum_turu#3232, count(1)#3387L AS count#3388L]
+Aggregate Attributes [1]: [count(1)#3393L]
+Results [3]: [ulke#3231, kurum_turu#3232, count(1)#3393L AS count#3394L]
 
-(17) AdaptiveSparkPlan
-Output [3]: [ulke#3231, kurum_turu#3232, count#3388L]
+(19) AdaptiveSparkPlan
+Output [3]: [ulke#3231, kurum_turu#3232, count#3394L]
 Arguments: isFinalPlan=false
 
 
 # ==== B_tuzlama ====
 == Physical Plan ==
-AdaptiveSparkPlan (20)
-+- HashAggregate (19)
-   +- Exchange (18)
-      +- HashAggregate (17)
-         +- Project (16)
-            +- SortMergeJoin Inner (15)
+AdaptiveSparkPlan (22)
++- HashAggregate (21)
+   +- Exchange (20)
+      +- HashAggregate (19)
+         +- Project (18)
+            +- SortMergeJoin Inner (17)
                :- Sort (5)
                :  +- Exchange (4)
                :     +- Project (3)
                :        +- Filter (2)
                :           +- Scan parquet  (1)
-               +- Sort (14)
-                  +- Exchange (13)
-                     +- CartesianProduct Inner (12)
-                        :- Filter (9)
+               +- Sort (16)
+                  +- Exchange (15)
+                     +- CartesianProduct Inner (14)
+                        :- Filter (11)
                         :  +- InMemoryTableScan (6)
                         :        +- InMemoryRelation (7)
-                        :              +- Scan csv  (8)
-                        +- Project (11)
-                           +- Range (10)
+                        :              +- * Project (10)
+                        :                 +- BatchEvalPython (9)
+                        :                    +- Scan csv  (8)
+                        +- Project (13)
+                           +- Range (12)
 
 
 (1) Scan parquet 
-Output [5]: [olay_zamani#3337, ip#3338, yol#3340, sure_ms#3343, tarih#3345]
+Output [5]: [olay_zamani#3344, ip_takma#3345, yol#3347, sure_ms#3350, tarih#3352]
 Batched: true
 Location: PreparedDeltaFileIndex [s3a://tablolar/log]
-PushedFilters: [IsNotNull(ip)]
-ReadSchema: struct<olay_zamani:timestamp,ip:string,yol:string,sure_ms:double>
+PushedFilters: [IsNotNull(ip_takma)]
+ReadSchema: struct<olay_zamani:timestamp,ip_takma:string,yol:string,sure_ms:double>
 
 (2) Filter
-Input [5]: [olay_zamani#3337, ip#3338, yol#3340, sure_ms#3343, tarih#3345]
-Condition : (isnotnull(ip#3338) AND isnotnull(pmod(xxhash64(olay_zamani#3337, yol#3340, sure_ms#3343, 42), 8)))
+Input [5]: [olay_zamani#3344, ip_takma#3345, yol#3347, sure_ms#3350, tarih#3352]
+Condition : (isnotnull(ip_takma#3345) AND isnotnull(pmod(xxhash64(olay_zamani#3344, yol#3347, sure_ms#3350, 42), 8)))
 
 (3) Project
-Output [2]: [ip#3338, pmod(xxhash64(olay_zamani#3337, yol#3340, sure_ms#3343, 42), 8) AS tuz#3360L]
-Input [5]: [olay_zamani#3337, ip#3338, yol#3340, sure_ms#3343, tarih#3345]
+Output [2]: [ip_takma#3345, pmod(xxhash64(olay_zamani#3344, yol#3347, sure_ms#3350, 42), 8) AS tuz#3367L]
+Input [5]: [olay_zamani#3344, ip_takma#3345, yol#3347, sure_ms#3350, tarih#3352]
 
 (4) Exchange
-Input [2]: [ip#3338, tuz#3360L]
-Arguments: hashpartitioning(ip#3338, tuz#3360L, 8), ENSURE_REQUIREMENTS, [plan_id=2557]
+Input [2]: [ip_takma#3345, tuz#3367L]
+Arguments: hashpartitioning(ip_takma#3345, tuz#3367L, 8), ENSURE_REQUIREMENTS, [plan_id=2558]
 
 (5) Sort
-Input [2]: [ip#3338, tuz#3360L]
-Arguments: [ip#3338 ASC NULLS FIRST, tuz#3360L ASC NULLS FIRST], false, 0
+Input [2]: [ip_takma#3345, tuz#3367L]
+Arguments: [ip_takma#3345 ASC NULLS FIRST, tuz#3367L ASC NULLS FIRST], false, 0
 
 (6) InMemoryTableScan
-Output [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Arguments: [ip#3230, ulke#3231, kurum_turu#3232], [isnotnull(ip#3230)]
+Output [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Arguments: [ip_takma#3237, ulke#3231, kurum_turu#3232], [isnotnull(ip_takma#3237)]
 
 (7) InMemoryRelation
-Arguments: [ip#3230, ulke#3231, kurum_turu#3232], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@54f9460c,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [ip#3230,ulke#3231,kurum_turu#3232] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/log/ip_bilgisi.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
+Arguments: [ip_takma#3237, ulke#3231, kurum_turu#3232], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@4ed2e868,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [pythonUDF0#3242 AS ip_takma#3237, ulke#3231, kurum_turu#3232]
++- BatchEvalPython [hmac_sha256(ip#3230)#3236], [pythonUDF0#3242]
+   +- FileScan csv [ip#3230,ulke#3231,kurum_turu#3232] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/log/ip_bilgisi.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
 ,None)
 
 (8) Scan csv 
@@ -162,102 +178,114 @@ Batched: false
 Location: InMemoryFileIndex [s3a://ham/boyut/log/ip_bilgisi.csv]
 ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
 
-(9) Filter
+(9) BatchEvalPython
 Input [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Condition : isnotnull(ip#3230)
+Arguments: [hmac_sha256(ip#3230)#3236], [pythonUDF0#3242]
 
-(10) Range
-Output [1]: [id#3366L]
+(10) Project [codegen id : 1]
+Output [3]: [pythonUDF0#3242 AS ip_takma#3237, ulke#3231, kurum_turu#3232]
+Input [4]: [ip#3230, ulke#3231, kurum_turu#3232, pythonUDF0#3242]
+
+(11) Filter
+Input [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Condition : isnotnull(ip_takma#3237)
+
+(12) Range
+Output [1]: [id#3373L]
 Arguments: Range (0, 8, step=1, splits=Some(20))
 
-(11) Project
-Output [1]: [id#3366L AS tuz#3368L]
-Input [1]: [id#3366L]
+(13) Project
+Output [1]: [id#3373L AS tuz#3375L]
+Input [1]: [id#3373L]
 
-(12) CartesianProduct
+(14) CartesianProduct
 Join type: Inner
 Join condition: None
 
-(13) Exchange
-Input [4]: [ip#3230, ulke#3231, kurum_turu#3232, tuz#3368L]
-Arguments: hashpartitioning(ip#3230, tuz#3368L, 8), ENSURE_REQUIREMENTS, [plan_id=2558]
+(15) Exchange
+Input [4]: [ip_takma#3237, ulke#3231, kurum_turu#3232, tuz#3375L]
+Arguments: hashpartitioning(ip_takma#3237, tuz#3375L, 8), ENSURE_REQUIREMENTS, [plan_id=2559]
 
-(14) Sort
-Input [4]: [ip#3230, ulke#3231, kurum_turu#3232, tuz#3368L]
-Arguments: [ip#3230 ASC NULLS FIRST, tuz#3368L ASC NULLS FIRST], false, 0
+(16) Sort
+Input [4]: [ip_takma#3237, ulke#3231, kurum_turu#3232, tuz#3375L]
+Arguments: [ip_takma#3237 ASC NULLS FIRST, tuz#3375L ASC NULLS FIRST], false, 0
 
-(15) SortMergeJoin
-Left keys [2]: [ip#3338, tuz#3360L]
-Right keys [2]: [ip#3230, tuz#3368L]
+(17) SortMergeJoin
+Left keys [2]: [ip_takma#3345, tuz#3367L]
+Right keys [2]: [ip_takma#3237, tuz#3375L]
 Join type: Inner
 Join condition: None
 
-(16) Project
+(18) Project
 Output [2]: [ulke#3231, kurum_turu#3232]
-Input [6]: [ip#3338, tuz#3360L, ip#3230, ulke#3231, kurum_turu#3232, tuz#3368L]
+Input [6]: [ip_takma#3345, tuz#3367L, ip_takma#3237, ulke#3231, kurum_turu#3232, tuz#3375L]
 
-(17) HashAggregate
+(19) HashAggregate
 Input [2]: [ulke#3231, kurum_turu#3232]
 Keys [2]: [ulke#3231, kurum_turu#3232]
 Functions [1]: [partial_count(1)]
-Aggregate Attributes [1]: [count#3657L]
-Results [3]: [ulke#3231, kurum_turu#3232, count#3658L]
+Aggregate Attributes [1]: [count#3663L]
+Results [3]: [ulke#3231, kurum_turu#3232, count#3664L]
 
-(18) Exchange
-Input [3]: [ulke#3231, kurum_turu#3232, count#3658L]
-Arguments: hashpartitioning(ulke#3231, kurum_turu#3232, 8), ENSURE_REQUIREMENTS, [plan_id=2565]
+(20) Exchange
+Input [3]: [ulke#3231, kurum_turu#3232, count#3664L]
+Arguments: hashpartitioning(ulke#3231, kurum_turu#3232, 8), ENSURE_REQUIREMENTS, [plan_id=2566]
 
-(19) HashAggregate
-Input [3]: [ulke#3231, kurum_turu#3232, count#3658L]
+(21) HashAggregate
+Input [3]: [ulke#3231, kurum_turu#3232, count#3664L]
 Keys [2]: [ulke#3231, kurum_turu#3232]
 Functions [1]: [count(1)]
-Aggregate Attributes [1]: [count(1)#3530L]
-Results [3]: [ulke#3231, kurum_turu#3232, count(1)#3530L AS count#3531L]
+Aggregate Attributes [1]: [count(1)#3536L]
+Results [3]: [ulke#3231, kurum_turu#3232, count(1)#3536L AS count#3537L]
 
-(20) AdaptiveSparkPlan
-Output [3]: [ulke#3231, kurum_turu#3232, count#3531L]
+(22) AdaptiveSparkPlan
+Output [3]: [ulke#3231, kurum_turu#3232, count#3537L]
 Arguments: isFinalPlan=false
 
 
 # ==== C_broadcast ====
 == Physical Plan ==
-AdaptiveSparkPlan (14)
-+- HashAggregate (13)
-   +- Exchange (12)
-      +- HashAggregate (11)
-         +- Project (10)
-            +- BroadcastHashJoin Inner BuildRight (9)
+AdaptiveSparkPlan (16)
++- HashAggregate (15)
+   +- Exchange (14)
+      +- HashAggregate (13)
+         +- Project (12)
+            +- BroadcastHashJoin Inner BuildRight (11)
                :- Project (3)
                :  +- Filter (2)
                :     +- Scan parquet  (1)
-               +- BroadcastExchange (8)
-                  +- Filter (7)
+               +- BroadcastExchange (10)
+                  +- Filter (9)
                      +- InMemoryTableScan (4)
                            +- InMemoryRelation (5)
-                                 +- Scan csv  (6)
+                                 +- * Project (8)
+                                    +- BatchEvalPython (7)
+                                       +- Scan csv  (6)
 
 
 (1) Scan parquet 
-Output [2]: [ip#3338, tarih#3345]
+Output [2]: [ip_takma#3345, tarih#3352]
 Batched: true
 Location: PreparedDeltaFileIndex [s3a://tablolar/log]
-PushedFilters: [IsNotNull(ip)]
-ReadSchema: struct<ip:string>
+PushedFilters: [IsNotNull(ip_takma)]
+ReadSchema: struct<ip_takma:string>
 
 (2) Filter
-Input [2]: [ip#3338, tarih#3345]
-Condition : isnotnull(ip#3338)
+Input [2]: [ip_takma#3345, tarih#3352]
+Condition : isnotnull(ip_takma#3345)
 
 (3) Project
-Output [1]: [ip#3338]
-Input [2]: [ip#3338, tarih#3345]
+Output [1]: [ip_takma#3345]
+Input [2]: [ip_takma#3345, tarih#3352]
 
 (4) InMemoryTableScan
-Output [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Arguments: [ip#3230, ulke#3231, kurum_turu#3232], [isnotnull(ip#3230)]
+Output [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Arguments: [ip_takma#3237, ulke#3231, kurum_turu#3232], [isnotnull(ip_takma#3237)]
 
 (5) InMemoryRelation
-Arguments: [ip#3230, ulke#3231, kurum_turu#3232], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@54f9460c,StorageLevel(disk, memory, deserialized, 1 replicas),FileScan csv [ip#3230,ulke#3231,kurum_turu#3232] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/log/ip_bilgisi.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
+Arguments: [ip_takma#3237, ulke#3231, kurum_turu#3232], CachedRDDBuilder(org.apache.spark.sql.execution.columnar.DefaultCachedBatchSerializer@4ed2e868,StorageLevel(disk, memory, deserialized, 1 replicas),*(1) Project [pythonUDF0#3242 AS ip_takma#3237, ulke#3231, kurum_turu#3232]
++- BatchEvalPython [hmac_sha256(ip#3230)#3236], [pythonUDF0#3242]
+   +- FileScan csv [ip#3230,ulke#3231,kurum_turu#3232] Batched: false, DataFilters: [], Format: CSV, Location: InMemoryFileIndex(1 paths)[s3a://ham/boyut/log/ip_bilgisi.csv], PartitionFilters: [], PushedFilters: [], ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
 ,None)
 
 (6) Scan csv 
@@ -266,44 +294,52 @@ Batched: false
 Location: InMemoryFileIndex [s3a://ham/boyut/log/ip_bilgisi.csv]
 ReadSchema: struct<ip:string,ulke:string,kurum_turu:string>
 
-(7) Filter
+(7) BatchEvalPython
 Input [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Condition : isnotnull(ip#3230)
+Arguments: [hmac_sha256(ip#3230)#3236], [pythonUDF0#3242]
 
-(8) BroadcastExchange
-Input [3]: [ip#3230, ulke#3231, kurum_turu#3232]
-Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2608]
+(8) Project [codegen id : 1]
+Output [3]: [pythonUDF0#3242 AS ip_takma#3237, ulke#3231, kurum_turu#3232]
+Input [4]: [ip#3230, ulke#3231, kurum_turu#3232, pythonUDF0#3242]
 
-(9) BroadcastHashJoin
-Left keys [1]: [ip#3338]
-Right keys [1]: [ip#3230]
+(9) Filter
+Input [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Condition : isnotnull(ip_takma#3237)
+
+(10) BroadcastExchange
+Input [3]: [ip_takma#3237, ulke#3231, kurum_turu#3232]
+Arguments: HashedRelationBroadcastMode(List(input[0, string, false]),false), [plan_id=2609]
+
+(11) BroadcastHashJoin
+Left keys [1]: [ip_takma#3345]
+Right keys [1]: [ip_takma#3237]
 Join type: Inner
 Join condition: None
 
-(10) Project
+(12) Project
 Output [2]: [ulke#3231, kurum_turu#3232]
-Input [4]: [ip#3338, ip#3230, ulke#3231, kurum_turu#3232]
+Input [4]: [ip_takma#3345, ip_takma#3237, ulke#3231, kurum_turu#3232]
 
-(11) HashAggregate
+(13) HashAggregate
 Input [2]: [ulke#3231, kurum_turu#3232]
 Keys [2]: [ulke#3231, kurum_turu#3232]
 Functions [1]: [partial_count(1)]
-Aggregate Attributes [1]: [count#3813L]
-Results [3]: [ulke#3231, kurum_turu#3232, count#3814L]
+Aggregate Attributes [1]: [count#3819L]
+Results [3]: [ulke#3231, kurum_turu#3232, count#3820L]
 
-(12) Exchange
-Input [3]: [ulke#3231, kurum_turu#3232, count#3814L]
-Arguments: hashpartitioning(ulke#3231, kurum_turu#3232, 8), ENSURE_REQUIREMENTS, [plan_id=2613]
+(14) Exchange
+Input [3]: [ulke#3231, kurum_turu#3232, count#3820L]
+Arguments: hashpartitioning(ulke#3231, kurum_turu#3232, 8), ENSURE_REQUIREMENTS, [plan_id=2614]
 
-(13) HashAggregate
-Input [3]: [ulke#3231, kurum_turu#3232, count#3814L]
+(15) HashAggregate
+Input [3]: [ulke#3231, kurum_turu#3232, count#3820L]
 Keys [2]: [ulke#3231, kurum_turu#3232]
 Functions [1]: [count(1)]
-Aggregate Attributes [1]: [count(1)#3671L]
-Results [3]: [ulke#3231, kurum_turu#3232, count(1)#3671L AS count#3672L]
+Aggregate Attributes [1]: [count(1)#3677L]
+Results [3]: [ulke#3231, kurum_turu#3232, count(1)#3677L AS count#3678L]
 
-(14) AdaptiveSparkPlan
-Output [3]: [ulke#3231, kurum_turu#3232, count#3672L]
+(16) AdaptiveSparkPlan
+Output [3]: [ulke#3231, kurum_turu#3232, count#3678L]
 Arguments: isFinalPlan=false
 
 

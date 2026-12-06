@@ -11,7 +11,8 @@
 Ne yapar:
   0. Üreticinin s3://ham/log/tarih=2026-12-04/ altına yazdığı günü s3://ham/log_yeni_gun/ altına taşır
      → toplu_is.py'nin girdisi 14 gün kalır, önceki adımların sayıları değişmez.
-  1. Yeni günü toplu_is.py ile aynı temizlikle (elle şema, olay_zamani boş olanı at, tekrarı at) tabloya EKLER (append).
+  1. Yeni günü toplu_is.py ile aynı temizlikle (elle şema, olay_zamani boş olanı at, tekrarı at, ip → ip_takma)
+     tabloya EKLER (append).
   2. DESCRIBE HISTORY → kanit/delta-gecmis.txt
   3. versionAsOf ile eklemeden önceki sürümü ve son sürümü okur, gün ve satır sayılarını karşılaştırır.
   4. RESTORE TABLE … TO VERSION AS OF (eklemeden önceki sürüm) → tablo yine 14 gün; sonraki adımların ölçümleri
@@ -21,6 +22,7 @@ Sonuç: ekrana, kanit/adim10_delta.csv ve kanit/delta-gecmis.txt dosyalarına.
 import csv, os, time
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, StringType, LongType, DoubleType
+from kvkk import takma_ad
 
 TABLO = "s3a://tablolar/log"
 YENI_GUN = "2026-12-04"
@@ -64,7 +66,10 @@ yeni = (spark.read.schema(SEMA).json(HEDEF)
              .withColumn("olay_zamani", F.to_timestamp("olay_zamani"))
              .withColumn("tarih", F.to_date("olay_zamani")))
 ham_n = yeni.count()
-yeni = yeni.dropna(subset=["olay_zamani"]).dropDuplicates().repartition("tarih")
+yeni = yeni.dropna(subset=["olay_zamani"]).dropDuplicates()
+# toplu_is.py ile aynı KVKK adımı: ham IP tabloya girmez (aynı tuz → aynı takma ad; Delta şeması da bunu zorlar)
+yeni = yeni.select("olay_zamani", takma_ad("ip").alias("ip_takma"), "yontem", "yol", "durum", "bayt", "sure_ms",
+                   "ajan", "tarih").repartition("tarih")
 t0 = time.time()
 yeni.write.format("delta").mode("append").partitionBy("tarih").save(TABLO)
 sure_ekle = time.time() - t0

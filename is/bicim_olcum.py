@@ -2,7 +2,7 @@
 """Adım 6 ölçümleri · Z2 (dosya biçimi), Z4 (nesne deposu), Z10 (kirli veri sayımı)
 
 Önkoşul: uretici.py --toplu 3000000 --gun 14 ve is/toplu_is.py --sablon log bir kez çalışmış olmalı
-(s3a://ham/log/ JSON, s3a://islenmis/log/ Parquet).
+(s3a://ham/log/ JSON). Parquet'in "önce" hâli (kitin toplu iş düzeni) bu betikte yeniden üretilir.
 
 Çalıştırma:
   docker compose exec spark spark-submit is/bicim_olcum.py
@@ -18,11 +18,15 @@ Sonuç: ekrana ve kanit/adim6_olcum.csv dosyasına (olcumler.csv ile aynı sütu
 import os, time, statistics, csv
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, StringType, LongType, DoubleType
+from kvkk import takma_ad
 
 TEKRAR = 3
 HAM = "s3a://ham/log/"
-PARQUET = "s3a://islenmis/log/"
 OLCUM = "s3a://islenmis/olcum/"
+# Adım 6'nın "önce"si kitin ilk toplu_is.py düzeni: tekrar atılmış, snappy (Spark varsayılanı), partitionBy(tarih),
+#   görev başına dosya. toplu_is.py artık zstd + günde 1 dosya yazdığı için (Adım 6 kararları) bu düzen ölçümden önce
+#   burada yeniden üretiliyor. KVKK: ip, toplu_is.py'deki gibi takma ada çevrili (işlenmiş katmanda ham IP yok).
+PARQUET = f"{OLCUM}kit_snappy/"
 ALANLAR = ["olay_zamani", "ip", "yontem", "yol", "durum", "bayt", "sure_ms", "ajan"]
 SEMA = StructType([
     StructField("olay_zamani", StringType()), StructField("ip", StringType()),
@@ -88,16 +92,19 @@ def mb(b):
 
 
 print(f"\n{MAKINE}\n")
+(json_df().withColumn("tarih", F.to_date("olay_zamani")).dropna(subset=["olay_zamani"]).dropDuplicates()
+          .select("olay_zamani", takma_ad("ip").alias("ip_takma"), "yontem", "yol", "durum", "bayt", "sure_ms", "ajan", "tarih")
+          .write.mode("overwrite").option("compression", "snappy").partitionBy("tarih").parquet(PARQUET))
 
 # ── 1. Boyut ve dosya sayısı ──────────────────────────────────────────────
 print("[1] Boyut ve dosya sayısı")
 jn, jb = klasor(HAM, ".jsonl")
 pn, pb = klasor(PARQUET, ".parquet")
-kaydet("json_toplam_boyut", mb(jb), "MB", f"s3a://ham/log/ · {jn} .jsonl dosyası")
+kaydet("json_toplam_boyut", mb(jb), "MiB", f"s3a://ham/log/ · {jn} .jsonl dosyası")
 kaydet("json_dosya_sayisi", jn, "adet", "s3a://ham/log/ · günde 1 dosya")
-kaydet("parquet_snappy_toplam_boyut", mb(pb), "MB", "s3a://islenmis/log/ · toplu_is.py çıktısı · partitionBy(tarih)")
-kaydet("parquet_dosya_sayisi", pn, "adet", "s3a://islenmis/log/ · partitionBy(tarih)")
-kaydet("parquet_ortalama_dosya_boyutu", round(mb(pb) / max(pn, 1), 2), "MB", "toplam ÷ dosya sayısı")
+kaydet("parquet_snappy_toplam_boyut", mb(pb), "MiB", f"{PARQUET} · kitin toplu iş düzeni (snappy, görev başına dosya) · partitionBy(tarih)")
+kaydet("parquet_dosya_sayisi", pn, "adet", f"{PARQUET} · partitionBy(tarih)")
+kaydet("parquet_ortalama_dosya_boyutu", round(mb(pb) / max(pn, 1), 2), "MiB", "toplam ÷ dosya sayısı")
 kaydet("json_parquet_boyut_orani", round(jb / max(pb, 1), 2), "kat", "JSON boyutu ÷ Parquet (snappy) boyutu")
 
 # ── 2. Şema çıkarımının maliyeti ──────────────────────────────────────────
@@ -118,7 +125,7 @@ kaydet("sorgu_hizlanma_json_parquet", round(statistics.median(sj) / statistics.m
        "JSON medyan ÷ Parquet medyan")
 
 # ── 4. Üç kodek ───────────────────────────────────────────────────────────
-print("\n[4] Kodekler (kaynak: s3a://islenmis/log/ · aynı satırlar · partitionBy(tarih))")
+print(f"\n[4] Kodekler (kaynak: {PARQUET} · aynı satırlar · partitionBy(tarih))")
 kaynak = spark.read.parquet(PARQUET)
 for kodek in ["snappy", "zstd", "gzip"]:
     hedef = f"{OLCUM}kodek={kodek}/"
@@ -127,7 +134,7 @@ for kodek in ["snappy", "zstd", "gzip"]:
     yaz = time.time() - t0
     n, b = klasor(hedef, ".parquet")
     sr = sure_olc(lambda h=hedef: spark.read.parquet(h))
-    kaydet(f"parquet_{kodek}_boyut", mb(b), "MB", f"{hedef} · {n} dosya")
+    kaydet(f"parquet_{kodek}_boyut", mb(b), "MiB", f"{hedef} · {n} dosya")
     kaydet(f"parquet_{kodek}_yazma_suresi", round(yaz, 2), "s", "tek ölçüm")
     kaydet(f"parquet_{kodek}_sorgu_medyan", round(statistics.median(sr), 2), "s",
            f"{TEKRAR} tekrar: " + ", ".join(f"{s:.2f}" for s in sr))

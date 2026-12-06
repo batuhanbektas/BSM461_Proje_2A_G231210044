@@ -1,9 +1,9 @@
 ad,deger,birim,nasil_olculdu
-duzen_once_112_dosya_sayisi,90,adet,s3a://islenmis/olcum/kodek=zstd/ · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
-duzen_once_112_ortalama_dosya,0.47,MiB,toplam ÷ dosya sayısı · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
-duzen_once_112_satir,2994039,adet,count() · dropDuplicates sonrası · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
-duzen_once_112_sorgu_medyan,0.83,s,"zstd · 5 tekrar dönüşümlü: 5.46, 0.84, 0.83, 0.72, 0.78 · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g"
-duzen_sonra_gunluk_dosya_sayisi,14,adet,s3a://islenmis/log/ · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
-duzen_sonra_gunluk_ortalama_dosya,2.62,MiB,toplam ÷ dosya sayısı · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
-duzen_sonra_gunluk_satir,2994039,adet,count() · dropDuplicates sonrası · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g
-duzen_sonra_gunluk_sorgu_medyan,0.59,s,"zstd · 5 tekrar dönüşümlü: 0.90, 0.65, 0.59, 0.56, 0.58 · 3 M olay · Spark 3.5.3 local · 16 çekirdek · driver 1g"
+duzen_once_dosya_sayisi,98,adet,s3a://islenmis/olcum/kodek=zstd/ · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g
+duzen_once_ortalama_dosya,0.47,MiB,toplam ÷ dosya sayısı · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g
+duzen_once_satir,2994039,adet,count() · dropDuplicates sonrası · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g
+duzen_once_sorgu_medyan,1.38,s,"zstd · 5 tekrar dönüşümlü: 6.18, 1.38, 1.03, 1.66, 0.65 · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g"
+duzen_sonra_gunluk_dosya_sayisi,14,adet,s3a://islenmis/log/ · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g
+duzen_sonra_gunluk_ortalama_dosya,2.68,MiB,toplam ÷ dosya sayısı · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g
+duzen_sonra_gunluk_satir,2994039,adet,count() · dropDuplicates sonrası · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g
+duzen_sonra_gunluk_sorgu_medyan,0.73,s,"zstd · 5 tekrar dönüşümlü: 1.03, 0.73, 1.43, 0.60, 0.44 · 3 M olay · Spark 3.5.3 local · 20 çekirdek · driver 1g"

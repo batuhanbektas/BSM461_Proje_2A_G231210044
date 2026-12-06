@@ -130,6 +130,10 @@ rapor_et("kart_ref_lookup", olc(lambda h: list(vt.ref_ip_ozet.aggregate([{"$matc
          "IP kartı · referans model · aggregate $match + 2 × $lookup (ref_ip_gunluk ip_hash indeksli)")
 rapor_et("kart_ref_uygulama", olc(ref_uygulama, lambda: random.choice(hashler)),
          "IP kartı · referans model · uygulamada 3 ayrı find (3 gidiş-dönüş)")
+# collStats'ın indeks boyutu diske yazılmış hâli gösteriyor; yazma noktası (checkpoint) ~60 s'de bir. Yeni yüklenmiş
+#   koleksiyon o ana kadar küçük, silme yapılmış koleksiyon büyük görünüyordu (aynı veride 32 / 200 / 560 KiB).
+#   fsync her iki modeli de diske yazdırıyor → karşılaştırma aynı koşulda.
+vt.client.admin.command("fsync")
 for model, kols in [("gomulu", ["ip_ozet"]), ("referans", ["ref_ip_ozet", "ref_ip_bilgisi", "ref_ip_gunluk"])]:
     st = [vt.command("collStats", k) for k in kols]
     kaydet(f"servis_model_{model}_veri_boyutu", round(sum(s["size"] for s in st) / 1024, 1), "KiB",

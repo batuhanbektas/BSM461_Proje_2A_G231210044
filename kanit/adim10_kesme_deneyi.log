@@ -1,16 +1,16 @@
 ══ delta · 1) tam yazma (kesmeden önceki sağlam hâl)
-✓ delta: tam yazma 16.9 s → s3a://tablolar/log_kesme
-── delta · once: veri_dosyasi=14 · gecici_dosya=0 · veri_mib=36.6 · satir=2994039 · gun=14 · surum=0 · son_surum_dosyasi=14 · eski_surum_dosyasi=0 · yetim_dosya=0
+✓ delta: tam yazma 18.2 s → s3a://tablolar/log_kesme
+── delta · once: veri_dosyasi=14 · gecici_dosya=0 · veri_mib=37.4 · satir=2994039 · gun=14 · surum=0 · son_surum_dosyasi=14 · eski_surum_dosyasi=0 · yetim_dosya=0
 ══ delta · 2) aynı yazma yeniden — ilk yazma görevi bitince SIGINT
 YAZMA BAŞLADI (delta → s3a://tablolar/log_kesme) — Ctrl+C bekleniyor
-   SIGINT anında aşama 19: 1/7 görev bitti. 427.699 satır yazıldı · iş çıkış kodu 130
+   SIGINT anında aşama 19: 1/7 görev bitti. 213.854 satır yazıldı · iş çıkış kodu 130
 ══ delta · 3) kontrol
-── delta · sonra: veri_dosyasi=22 · gecici_dosya=0 · veri_mib=57.5 · satir=2994039 · gun=14 · surum=0 · son_surum_dosyasi=14 · eski_surum_dosyasi=0 · yetim_dosya=8
+── delta · sonra: veri_dosyasi=21 · gecici_dosya=0 · veri_mib=56.2 · satir=2994039 · gun=14 · surum=0 · son_surum_dosyasi=14 · eski_surum_dosyasi=0 · yetim_dosya=7
 ══ parquet · 1) tam yazma (kesmeden önceki sağlam hâl)
-✓ parquet: tam yazma 12.8 s → s3a://islenmis/log_kesme
-── parquet · once: veri_dosyasi=14 · gecici_dosya=0 · veri_mib=36.6 · satir=2994039 · gun=14 · success_dosyasi=1
+✓ parquet: tam yazma 18.6 s → s3a://islenmis/log_kesme
+── parquet · once: veri_dosyasi=14 · gecici_dosya=0 · veri_mib=37.4 · satir=2994039 · gun=14 · success_dosyasi=1
 ══ parquet · 2) aynı yazma yeniden — ilk yazma görevi bitince SIGINT
 YAZMA BAŞLADI (parquet → s3a://islenmis/log_kesme) — Ctrl+C bekleniyor
-   SIGINT anında aşama 12: 1/7 görev bitti. 213.873 satır yazıldı · iş çıkış kodu 130
+   SIGINT anında aşama 12: 1/7 görev bitti. 213.879 satır yazıldı · iş çıkış kodu 130
 ══ parquet · 3) kontrol
 ── parquet · sonra: veri_dosyasi=0 · gecici_dosya=0 · veri_mib=0.0 · satir=0 · gun=0 · success_dosyasi=0 · HATA: [UNABLE_TO_INFER_SCHEMA] Unable to infer schema for Parquet. It must be specified manually.

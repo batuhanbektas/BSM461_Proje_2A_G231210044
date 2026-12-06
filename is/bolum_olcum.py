@@ -23,6 +23,7 @@ Sonuç: ekrana ve kanit/adim7_bolum.csv dosyasına (olcumler.csv ile aynı sütu
 import json, os, statistics, time, csv, urllib.request
 from pyspark.sql import SparkSession, functions as F
 from pyspark.sql.types import StructType, StructField, StringType, LongType, DoubleType
+from kvkk import takma_ad
 
 TEKRAR = 3
 BOLUM = 8                      # spark.sql.shuffle.partitions (spark-defaults.conf) ile aynı
@@ -61,8 +62,9 @@ print(f"\n{MAKINE}\ntemiz tablo: {N:,} satır\n")
 print(f"[1] Aday bölüm anahtarları · {BOLUM} bölüm · repartition({BOLUM}, anahtar) → spark_partition_id başına satır")
 tuz_ifade = F.pmod(F.xxhash64("olay_zamani", "yol", "sure_ms"), F.lit(TUZ))   # deterministik: yeniden çalışınca aynı tuz
 tablo = tablo.withColumn("tuz", tuz_ifade)
-ADAYLAR = {"ip": ["ip"], "yol": ["yol"], "tarih": ["tarih"], "saat": ["saat"],
-           "ip_yol": ["ip", "yol"], "ip_tuz": ["ip", "tuz"]}
+# ip: Delta'da takma ad (ip_takma, KVKK) — birebir eşleme, IP başına sayım ham IP'yle aynı; bölüme düşüş hash'e göre
+ADAYLAR = {"ip": ["ip_takma"], "yol": ["yol"], "tarih": ["tarih"], "saat": ["saat"],
+           "ip_yol": ["ip_takma", "yol"], "ip_tuz": ["ip_takma", "tuz"]}
 for ad, sutunlar in ADAYLAR.items():
     anahtar_sayim = tablo.groupBy(*sutunlar).count()
     farkli = anahtar_sayim.count()
@@ -78,23 +80,24 @@ for ad, sutunlar in ADAYLAR.items():
 
 # ── 2. Sıcak noktanın bir işe etkisi: join ────────────────────────────────
 print("\n[2] Join: olaylar × ip_bilgisi → (ulke, kurum_turu) başına istek")
-ipb = spark.read.option("header", True).csv(IPB).cache()
+ipb = (spark.read.option("header", True).csv(IPB)                   # toplu_is.py ile aynı: takma ad üzerinden join
+            .select(takma_ad("ip").alias("ip_takma"), "ulke", "kurum_turu").cache())
 ipb.count()
-olay = spark.read.format("delta").load(TABLO).select("ip", "olay_zamani", "yol", "sure_ms")
+olay = spark.read.format("delta").load(TABLO).select("ip_takma", "olay_zamani", "yol", "sure_ms")
 olay_tuzlu = olay.withColumn("tuz", tuz_ifade)
 ipb_tuzlu = ipb.crossJoin(spark.range(TUZ).select(F.col("id").cast("long").alias("tuz")))
 
 
-def is_A():   # sort-merge, ip'ye göre shuffle
-    return olay.join(ipb, "ip").groupBy("ulke", "kurum_turu").count()
+def is_A():   # sort-merge, ip_takma'ya göre shuffle
+    return olay.join(ipb, "ip_takma").groupBy("ulke", "kurum_turu").count()
 
 
 def is_B():   # tuzlama
-    return olay_tuzlu.join(ipb_tuzlu, ["ip", "tuz"]).groupBy("ulke", "kurum_turu").count()
+    return olay_tuzlu.join(ipb_tuzlu, ["ip_takma", "tuz"]).groupBy("ulke", "kurum_turu").count()
 
 
 def is_C():   # broadcast
-    return olay.join(F.broadcast(ipb), "ip").groupBy("ulke", "kurum_turu").count()
+    return olay.join(F.broadcast(ipb), "ip_takma").groupBy("ulke", "kurum_turu").count()
 
 
 ISLER = {"A_sortmerge": is_A, "B_tuzlama": is_B, "C_broadcast": is_C}
@@ -179,9 +182,11 @@ kaydet("tekrar_tekil_satir", k["tekil"], "adet", "dropDuplicates() (8 alanın he
 kaydet("tekrar_saatlik_istek_en_buyuk_fark", k["fark_istek"], "adet", "toplu soru 3 · saat başına istek: ham − tekil, 24 saatin en büyüğü")
 kaydet("tekrar_saatlik_5xx_orani_en_buyuk_fark", round(100 * k["fark_oran"], 4), "yüzde puanı",
        "toplu soru 3 · saat başına 5xx oranı: |ham − tekil|, 24 saatin en büyüğü")
-ip_ham = ham.filter(F.col("ip") == "10.68.174.40").count()
-ip_tekil = tekil.filter(F.col("ip") == "10.68.174.40").count()
-kaydet("tekrar_en_cok_ip_fazla_sayim", ip_ham - ip_tekil, "adet", f"10.68.174.40 · ham {ip_ham} − tekil {ip_tekil}")
+# Ham katman (ham IP burada var, KVKK notu): en çok istek atan IP bulunur, IP'nin kendisi kanıta yazılmaz
+sicak = ham.groupBy("ip").count().orderBy(F.desc("count")).first()["ip"]
+ip_ham = ham.filter(F.col("ip") == sicak).count()
+ip_tekil = tekil.filter(F.col("ip") == sicak).count()
+kaydet("tekrar_en_cok_ip_fazla_sayim", ip_ham - ip_tekil, "adet", f"en çok istek atan IP · ham {ip_ham} − tekil {ip_tekil}")
 
 with open("/kit/kanit/adim7_bolum.csv", "w", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
