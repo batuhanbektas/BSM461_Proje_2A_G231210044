@@ -8,7 +8,7 @@
 |---|---|
 | Grup kodu | **G231210044** |
 | Şube | 2A |
-| Üyeler | Batuhan [KARAR: soyadı, numara] · Kerem Yunus Parlakyiğit [KARAR: numara] — grup iki kişi (hocanın izniyle) |
+| Üyeler | Batuhan Bektaş (G231210379) · Kerem Yunus Parlakyiğit (G231210044) — grup iki kişi (hocanın izniyle) |
 | Şablon | 1 — Web sunucu log analizi ve pano |
 | Depo | https://github.com/batuhanbektas/BSM461_Proje_2A_G231210044 |
 | Teslim commit'i (`teslim` etiketi) | [KARAR: Adım 17'de `git rev-parse teslim`] |
@@ -613,30 +613,33 @@ IP kartı sorgusu 30.049,8 ms bekleyip `ServerSelectionTimeoutError` verdi, depo
 
 # 12. Yapay zekâ kullanım beyanı (Z12)
 
-| Araç | Kim | Hangi adımda | Ne için | Ne kadarı |
-|---|---|---|---|---|
-| Claude Code (Anthropic) | Kerem | Adım 7–16 | Spark işleri ve ölçüm betikleri (`is/`, `araclar/` altındaki Adım 7 ve sonrası dosyalar), deneylerin çalıştırılması, rapor taslakları (`rapor/adim7…16`) ve bu raporun derlenmesi | Kodun ve rapor metninin büyük kısmı araçla yazıldı; kararlar, deney tasarımı ve her sayının ölçümle karşılaştırılması grupça yapıldı |
-| Claude (Anthropic) | Batuhan | Adım 12 sonrası çapraz kontrol | Adım 7–12'nin bağımsız gözden geçirilmesi: KVKK tutarsızlığı (işlenmiş katmanda ham IP) ve birkaç sayı/cümle hatası bulundu, düzeltildi | Gözden geçirme; kod yazılmadı |
-| [KARAR: Batuhan — Adım 1–6'da kullandığı araç, ne için, ne kadarı] | Batuhan | Adım 1–6 | | |
+İki üye de proje boyunca Anthropic'in Claude modellerini kullandı (Batuhan: Claude sohbet arayüzü; Kerem: Claude Code,
+terminalde çalışan kodlama aracı). Yönergenin izin verdiği gibi kod ve metin yazımında; kararlar ve denetim grupta.
 
-- Mimari kararlar (bileşen seçimi, bölüm anahtarı, watermark, eşik, gömme, KVKK) ölçümlerle birlikte grupça verildi;
-  gerekçeleri raporda ve kod yorumlarında (`# KARAR (Adım N, Zx)`).
-- Araçla yazılan her sayı `kanit/olcumler.csv` ile karşılaştırıldı (Adım 16). Araç önerisiyle yazılıp ölçümle
-  çelişen ifadeler düzeltildi (ör. Adım 7'de "ip + yol en dengeli": takma adla yeniden ölçülünce ip + tuz).
+| Araç | Kim | Hangi adımda | Ne için kullanıldı | Ne kadarı |
+|---|---|---|---|---|
+| Claude (Anthropic) | Batuhan | Adım 1–6 | kit kurulumundaki sorunların çözümü, ölçüm betiklerinin (kusurlar, biçim, kodek, dosya düzeni) ve rapor taslaklarının (`rapor/adim3-4.md` … `adim6`) yazımı | Betiklerin ve taslak metinlerin büyük kısmı araçla yazıldı; ölçümleri çalıştırmak, sonuçları okumak ve kodek/dosya düzeni kararları Batuhan'ın |
+| Claude Code (Anthropic) | Kerem | Adım 7–17 | Spark işleri ve ölçüm/deney betikleri (`is/`, `araclar/` altındaki Adım 7 ve sonrası dosyalar), deneylerin çalıştırılması, rapor taslakları (`rapor/adim7…14`), bu raporun derlenmesi, README | Kodun ve taslak metinlerin büyük kısmı araçla yazıldı; soruların ve kararların seçimi, deneylerin tasarımı, sonuçların yorumu ve her sayının ölçümle denetlenmesi Kerem'in |
+| Claude (Anthropic) | Batuhan | Adım 12 sonrası | Adım 7–12'nin bağımsız gözden geçirilmesi | gözden geçirme; KVKK tutarsızlığı (işlenmiş katmanda ham IP) ve birkaç sayı/cümle hatası bulundu, grupça düzeltildi |
+
+- Kararlar (bileşen seçimi, bölüm anahtarı, watermark ve eşik, gömme, KVKK) iki üye arasında konuşularak verildi;
+  gerekçeleri ölçümleriyle raporda ve kod yorumlarında (`# KARAR (Adım N, Zx)`).
+- Araçla yazılan her sayı `kanit/olcumler.csv` ile karşılaştırıldı (Adım 16). Ölçümle çelişen öneriler düzeltildi
+  (ör. Adım 7'de "ip + yol en dengeli": takma adla yeniden ölçülünce ip + tuz).
 - Kitin üreticisi ve iskeletleri hocanın başlangıç kitinden; değişiklikler `KITTEN_DEGISIKLIKLER.md`'de.
 
 # 13. Katkı beyanı
 
 | Üye | Öğrenci no | Yaptığı işler |
 |---|---|---|
-| Batuhan [KARAR: soyadı] | [KARAR: numara] | Depo ve kit kurulumu, ortam doğrulaması (Adım 1–2), senaryo kartı, veri sözlüğü, dört kusur, sorular, ölçek hesabı (Adım 3–4), mimari taslağı ve garanti tablosunun ilk hâli (Adım 5), biçim/kodek/dosya düzeni ölçümleri (Adım 6), Adım 7–12'nin çapraz kontrolü |
-| Kerem Yunus Parlakyiğit | [KARAR: numara] | Bölümleme ve sıcak nokta (Adım 7), toplu iş, explain, Spark UI, performans kararı, grafikler (Adım 8), servis deposu (Adım 9), Delta (Adım 10), akış hattı ve deneyleri (Adım 11), arama ve pano (Adım 12), KVKK düzeltmesi ve ölçümlerin yenilenmesi, bulgular (Adım 13), kırılma deneyleri (Adım 14), mimari son hâl (Adım 15), rapor (Adım 16) |
+| Batuhan Bektaş | G231210379 | Depo ve kit kurulumu, ortam doğrulaması (Adım 1–2), senaryo kartı, veri sözlüğü, dört kusur, sorular, ölçek hesabı (Adım 3–4), mimari taslağı ve garanti tablosunun ilk hâli (Adım 5), biçim/kodek/dosya düzeni ölçümleri (Adım 6), Adım 7–12'nin çapraz kontrolü |
+| Kerem Yunus Parlakyiğit | G231210044 | Bölümleme ve sıcak nokta (Adım 7), toplu iş, explain, Spark UI, performans kararı, grafikler (Adım 8), servis deposu (Adım 9), Delta (Adım 10), akış hattı ve deneyleri (Adım 11), arama ve pano (Adım 12), KVKK düzeltmesi ve ölçümlerin yenilenmesi, bulgular (Adım 13), kırılma deneyleri (Adım 14), mimari son hâl (Adım 15), rapor (Adım 16), README ve sıfırdan çalıştırma denemesi (Adım 17) |
 
 Grup iki kişi (hocanın izniyle). İki üye de bütün kararları okudu ve onayladı.
 
 | Üye | Onay (imza) | Tarih |
 |---|---|---|
-| Batuhan [KARAR: soyadı] | | |
+| Batuhan Bektaş | | |
 | Kerem Yunus Parlakyiğit | | |
 
 # Kaynakça
@@ -661,7 +664,7 @@ Grup iki kişi (hocanın izniyle). İki üye de bütün kararları okudu ve onay
 
 # Ekler
 
-- **Ek A — Ortam kanıtı:** `kanit/ortam.png` (`dogrula.sh --tam` çıktısı) [KARAR: Adım 17'de alınacak], `kanit/ortam.txt`.
+- **Ek A — Ortam kanıtı:** `kanit/ortam.png` (`dogrula.sh --tam`, bütün servisler açık, 2026-12-07), `kanit/ortam.txt` (Adım 2, PowerShell).
 - **Ek B — Senaryo kartı:** `kanit/senaryo.txt` (kapakta).
 - **Ek C — Veri sözlüğü:** `rapor/adim3-4.md`.
 - **Ek D — Bütün ölçümler:** `kanit/olcumler.csv` (ad, değer, birim, nasıl ölçüldü); adım adım ham çıktılar
