@@ -8,15 +8,15 @@
 ## Omurga şeması (bizim sistemimiz)
 
 ```
-[Olay kaynağı]───▶[Toplama]──────────▶[Günlük/Kuyruk]─────────▶[Akış işleme]──────────────▶[Servis deposu]──▶[Sunum]
+[Olay kaynağı]───▶[Toplama]──────────▶[Günlük/Kuyruk]─────────▶[Akış işleme]               [Servis deposu]   [Sunum]
  uretici.py        yok (kit: üretici    Kafka 4.0.0 (KRaft)      Spark 3.5.3 Structured     MongoDB 7.0        Elasticsearch 8.15.3
  (kit, Python      doğrudan Kafka'ya    konu web-loglari         Streaming · 5 dk kayan     (bsm461:           + Kibana 8.15.3
  3.12, librdkafka  yazar; gerçekte      4 bölüm, anahtar ip      pencere, watermark 10 dk   saatlik_trafik,    indeks web-loglari
  2.6.1)            web sunucusunda      acks=all + idempotent    tekrar ayıklama · MERGE    bot_grup,          pano web-loglari-pano
  --grup G231210044 log ajanı)                                    → Delta s3://tablolar/akis ip_ozet)
-      │                                          │                                               ▲               ▲
-      │ --toplu (14 gün, 3 M olay)               │ (Kafka'nın kendi günlüğü, 7 gün)               │               │
-      └────────▶[Ham depolama]───────────────────┴──────────▶[Toplu işleme]──────────────────────┴───────────────┘
+      │                                                                                          ▲               ▲
+      │ --toplu (14 gün, 3 M olay)                                                               │               │
+      └────────▶[Ham depolama]──────────────────────────────▶[Toplu işleme]──────────────────────┴───────────────┘
                  SeaweedFS 4.48 (S3 API)                       Spark 3.5.3 + Delta Lake 3.2.1
                  s3://ham/log/tarih=…/ JSONL (ham IP)          toplu_is.py: temizle → IP takma ad → Parquet zstd
                  s3://ham/boyut/log/ip_bilgisi.csv              s3://islenmis/log/ + Delta s3://tablolar/log (tarih=)

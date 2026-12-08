@@ -1,33 +1,26 @@
 ::: kapak
 
-# 1. Kapak
+# 1. Kapak {.gizli}
 
-**BSM 461 Büyük Veriye Giriş — Dönem Projesi** · 2026-2027 Güz · Dr. Öğr. Üyesi Sümeyye Kaynak
+<div class="k-ust">
+<img class="k-logo" src="sau-logo.png" alt="Sakarya Üniversitesi logosu">
+<p class="k-kurum">T.C. Sakarya Üniversitesi Bilgisayar ve Bilişim Bilimleri<br>Fakültesi Bilgisayar Mühendisliği Bölümü</p>
+<p class="k-ders">BSM 461<br>BÜYÜK VERİYE GİRİŞ<br>DÖNEM PROJESİ RAPORU</p>
+<p class="k-alt">Şablon 1: Web Sunucu Log Analizi ve Pano</p>
+<p class="k-proje">Grup Kodu: G231210044 · Şube: 2A</p>
+<p class="k-satir"><b>Öğrenciler:</b><br>Batuhan Bektaş (G231210379)<br>Kerem Yunus Parlakyiğit (G231210044)</p>
+<p class="k-satir"><b>Öğretim Üyesi: Dr. Öğr. Üyesi Sümeyye Kaynak</b></p>
+<p class="k-satir"><b>Dönem: 2026–2027 Güz Dönemi<br>Teslim Tarihi: 11 Aralık 2026</b></p>
+</div>
 
-| | |
-|---|---|
-| Grup kodu | **G231210044** |
-| Şube | 2A |
-| Üyeler | Batuhan Bektaş (G231210379) · Kerem Yunus Parlakyiğit (G231210044) — grup iki kişi (hocanın izniyle) |
-| Şablon | 1 — Web sunucu log analizi ve pano |
-| Depo | https://github.com/batuhanbektas/BSM461_Proje_2A_G231210044 |
-| Teslim commit'i | `teslim` etiketinin commit'i: `git rev-parse teslim` |
-
-**Senaryo kartı** (`kanit/senaryo.txt`, `araclar/senaryo.py --grup G231210044 --sablon log`):
-
-```
-Sistem             bir e-ticaret sitesi
-Ortalama hız       saniyede 300 istek
-Tepe yük           en yoğun saatte ortalamanın 2 katı
-Uyarı süresi       akış sorusunun cevabı en geç 5 saniyede çıkmalı
-Geç veri           olayların %5'i en fazla 10 dakika geç gelir
-Kayıp sınırı       sayıma girmeyen (geç kalıp atılan): olayların en fazla %1'i
-Saklama            ham veri 365 gün saklanır
-Servis sorgusu     p99 en fazla 200 ms
-```
-
-Veri: `uretici.py --grup G231210044 --sablon log --toplu 3000000 --gun 14 --bitis 2026-12-04` (toplu) ve
-`--hiz 300` (akış). Bütün sayılar `kanit/olcumler.csv`'de; "[Yorum]" ölçülmemiş çıkarım, "hesap" zarf arkası hesap.
+<div class="k-bilgi">
+<p><b>Depo:</b> https://github.com/batuhanbektas/BSM461_Proje_2A_G231210044 · <b>Teslim commit'i</b> (<code>teslim</code> etiketi): <code>git rev-parse teslim</code></p>
+<p><b>Senaryo kartı</b> (<code>kanit/senaryo.txt</code>): bir e-ticaret sitesi · ortalama saniyede 300 istek · tepe yük en yoğun saatte
+ortalamanın 2 katı · uyarı en geç 5 saniyede · olayların %5'i en fazla 10 dakika geç · kayıp sınırı olayların en fazla %1'i ·
+ham veri 365 gün saklanır · servis sorgusu p99 en fazla 200 ms</p>
+<p>Grup iki kişi (hocanın izniyle). Veri: <code>uretici.py &#45;&#45;grup G231210044 &#45;&#45;sablon log &#45;&#45;toplu 3000000 &#45;&#45;gun 14 &#45;&#45;bitis 2026-12-04</code>
+(toplu) ve <code>&#45;&#45;hiz 300</code> (akış). Bütün sayılar <code>kanit/olcumler.csv</code>'de; "[Yorum]" ölçülmemiş çıkarım, "hesap" zarf arkası hesap.</p>
+</div>
 
 :::
 
@@ -60,15 +53,15 @@ Elasticsearch + Kibana (arama ve pano). On kırılma noktasından altısı gerç
 **Şekil 3.1 — Omurga şeması (bizim sistemimiz; sürümler `docker-compose.yml` ve kapsayıcıdaki kütüphanelerden)**
 
 ```
-[Olay kaynağı]──▶[Toplama]──────▶[Günlük/Kuyruk]────────▶[Akış işleme]─────────────▶[Servis deposu]─▶[Sunum]
+[Olay kaynağı]──▶[Toplama]──────▶[Günlük/Kuyruk]────────▶[Akış işleme]              [Servis deposu]  [Sunum]
  uretici.py       yok (kit:        Kafka 4.0.0 (KRaft)      Spark 3.5.3 Structured    MongoDB 7.0       Elasticsearch 8.15.3
  (kit; Python     üretici          konu web-loglari         Streaming: 5 dk kayan     saatlik_trafik    + Kibana 8.15.3
  3.12, librdkafka doğrudan         4 bölüm, anahtar ip      pencere, watermark 10 dk, bot_grup          indeks web-loglari
  2.6.1)           Kafka'ya yazar)  acks=all + idempotent    tekrar ayıklama, MERGE    ip_ozet           pano web-loglari-pano
  --grup G231210044                                          → Delta (s3://tablolar/akis)
-      │                                        │                                           ▲                ▲
-      │ --toplu (14 gün, 3 M olay)             │                                           │                │
-      └──────▶[Ham depolama]───────────────────┴─────────▶[Toplu işleme]───────────────────┴────────────────┘
+      │                                                                                    ▲                ▲
+      │ --toplu (14 gün, 3 M olay)                                                         │                │
+      └──────▶[Ham depolama]─────────────────────────────▶[Toplu işleme]───────────────────┴────────────────┘
                SeaweedFS 4.48 (S3 API)                     Spark 3.5.3 + Delta Lake 3.2.1 (toplu_is.py)
                s3://ham/log/tarih=…/ JSONL (ham IP)        temizle → IP takma ad → Parquet zstd + Delta (tarih=)
                s3://ham/boyut/log/ip_bilgisi.csv            → soru 3/4 → MongoDB · → ES (elasticsearch-spark 8.15.3)
