@@ -11,7 +11,7 @@
 | Üyeler | Batuhan Bektaş (G231210379) · Kerem Yunus Parlakyiğit (G231210044) — grup iki kişi (hocanın izniyle) |
 | Şablon | 1 — Web sunucu log analizi ve pano |
 | Depo | https://github.com/batuhanbektas/BSM461_Proje_2A_G231210044 |
-| Teslim commit'i (`teslim` etiketi) | [KARAR: Adım 17'de `git rev-parse teslim`] |
+| Teslim commit'i | `teslim` etiketinin commit'i: `git rev-parse teslim` |
 
 **Senaryo kartı** (`kanit/senaryo.txt`, `araclar/senaryo.py --grup G231210044 --sablon log`):
 

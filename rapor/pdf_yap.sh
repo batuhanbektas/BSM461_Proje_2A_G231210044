@@ -23,7 +23,14 @@ figcaption { font-size: 9.5pt; color: #444; }
 img { max-width: 100%; }
 .kapak { page-break-after: always; }
 CSS
-pandoc rapor.md -f markdown -t html5 --standalone --embed-resources --resource-path=. \
+# Teslim etiketi varsa kapaktaki "`git rev-parse teslim`" yerine commit kimliği yazılır (rapor.md değişmez).
+KIMLIK=$(git rev-parse --verify --quiet teslim^{commit})
+if [ -n "$KIMLIK" ]; then
+  sed "s/\`git rev-parse teslim\`/\`$KIMLIK\`/" rapor.md > .rapor_pdf.md; echo "teslim etiketi: $KIMLIK"
+else
+  cp rapor.md .rapor_pdf.md; echo "teslim etiketi yok: kapakta komut yazıyor"
+fi
+pandoc .rapor_pdf.md -f markdown -t html5 --standalone --embed-resources --resource-path=. \
   --metadata pagetitle="BSM461_Proje_2A_G231210044" -c "$GECICI/stil.css" -o "$GECICI/rapor.html" || exit 1
 "$CHROME" --headless=new --disable-gpu --no-pdf-header-footer --user-data-dir="$(cygpath -w "$GECICI/profil")" \
   --print-to-pdf="$(cygpath -w "$PWD/BSM461_Proje_2A_G231210044.pdf")" "file:///$(cygpath -m "$GECICI/rapor.html")" 2>/dev/null
@@ -33,4 +40,4 @@ r = PdfReader("BSM461_Proje_2A_G231210044.pdf")
 ek = next((i for i, s in enumerate(r.pages) if "Kaynakça" in (s.extract_text() or "")), len(r.pages))
 print(f"✓ rapor/BSM461_Proje_2A_G231210044.pdf · {len(r.pages)} sayfa · kaynakça ve eklerden önce {ek} sayfa (sınır 25, ekler hariç)")
 PY
-rm -rf "$GECICI"
+rm -rf "$GECICI" .rapor_pdf.md
