@@ -614,6 +614,7 @@ terminalde çalışan kodlama aracı). Yönergenin izin verdiği gibi kod ve met
 | Claude (Anthropic) | Batuhan | Adım 1–6 | kit kurulumundaki sorunların çözümü, ölçüm betiklerinin (kusurlar, biçim, kodek, dosya düzeni) ve rapor taslaklarının (`rapor/adim3-4.md` … `adim6`) yazımı | Betiklerin ve taslak metinlerin büyük kısmı araçla yazıldı; ölçümleri çalıştırmak, sonuçları okumak ve kodek/dosya düzeni kararları Batuhan'ın |
 | Claude Code (Anthropic) | Kerem | Adım 7–17 | Spark işleri ve ölçüm/deney betikleri (`is/`, `araclar/` altındaki Adım 7 ve sonrası dosyalar), deneylerin çalıştırılması, rapor taslakları (`rapor/adim7…14`), bu raporun derlenmesi, README | Kodun ve taslak metinlerin büyük kısmı araçla yazıldı; soruların ve kararların seçimi, deneylerin tasarımı, sonuçların yorumu ve her sayının ölçümle denetlenmesi Kerem'in |
 | Claude (Anthropic) | Batuhan | Adım 12 sonrası | Adım 7–12'nin bağımsız gözden geçirilmesi | gözden geçirme; KVKK tutarsızlığı (işlenmiş katmanda ham IP) ve birkaç sayı/cümle hatası bulundu, grupça düzeltildi |
+| Claude (Anthropic) | Batuhan | Adım 17 (teslim) | rapor PDF'inin dizgisi (kapak, şema, sayfa düzeni) ve sunum slaytlarının hazırlanması | slaytlar ve PDF düzeni araçla hazırlandı; içerik, sayılar ve kararlar bu rapordan, kontrolü Batuhan'ın |
 
 - Kararlar (bileşen seçimi, bölüm anahtarı, watermark ve eşik, gömme, KVKK) iki üye arasında konuşularak verildi;
   gerekçeleri ölçümleriyle raporda ve kod yorumlarında (`# KARAR (Adım N, Zx)`).
@@ -632,8 +633,8 @@ Grup iki kişi (hocanın izniyle). İki üye de bütün kararları okudu ve onay
 
 | Üye | Onay (imza) | Tarih |
 |---|---|---|
-| Batuhan Bektaş | | |
-| Kerem Yunus Parlakyiğit | | |
+| Batuhan Bektaş | Onaylıyorum | 10.12.2026 |
+| Kerem Yunus Parlakyiğit | Onaylıyorum | 10.12.2026 |
 
 # Kaynakça
 
